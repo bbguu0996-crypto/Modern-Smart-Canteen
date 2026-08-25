@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Smart Canteen — Prototype</title>
+    <style>
+        :root {
+            --primary: #d99a16;
+            --primary-dark: #a86f08;
+            --primary-soft: #fff3c4;
+            --bg: #fffaf0;
+            --card: #fff;
+            --text: #3c3015;
+            --muted: #776b4d;
+            --line: #f0dfad;
+            --green: #1fa365;
+            --green-soft: #e8f8ef;
+            --red: #d95862;
+            --red-soft: #fff0f2;
+            --yellow: #e6a02a;
+            --yellow-soft: #fff5df;
+            --blue: #4a8fd0;
+            --blue-soft: #edf5ff;
+            --shadow: 0 12px 34px rgba(126, 91, 10, .1);
+            --shadow-soft: 0 5px 18px rgba(126, 91, 10, .07);
+            --radius: 18px
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Prompt, "Noto Sans Thai", "IBM Plex Sans Thai", Arial, sans-serif
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit
+            ;
+            max-width: 100%
+        }
+
+        button {
+            border: 0;
+            cursor: pointer
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit
+        }
+
+        .app {
+            min-height: 100vh
+        }
+
+        .container {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto
+        }
+
+        .card,
+        .info-banner,
+        .section-title,
+        .row,
+        label {
+            min-width: 0
+        }
+
+        label {
+            display: block;
+            overflow-wrap: anywhere
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            min-width: 0
+        }
+
+        h1,
+        h2,
+        h3,
+        p,
+        b,
+        span {
+            overflow-wrap: anywhere
+        }
+
+        .mobile-wrap {
+            max-width: 720px;
+            margin: 0 auto
+        }
+
+        .screen {
+            display: none;
+            min-height: calc(100vh - 72px);
+            padding-bottom: 95px
+        }
+
+        .screen.active {
+            display: block
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 72px;
+            background: rgba(255, 255, 255, .94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 22px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 19px
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: var(--primary);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 8px 18px rgba(20, 155, 152, .22)
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: #edf7f7;
+            color: var(--primary-dark)
+        }
+
+        .hero {
+            padding: 28px 0 16px
+        }
+
+        .eyebrow {
+            font-size: 12px;
+            letter-spacing: .08em;
+            color: var(--primary);
+            font-weight: 800
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            margin: 6px 0 8px;
+            line-height: 1.25
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65
+        }
+
+        .back-row {
+            padding: 18px 0 3px
+        }
+
+        .btn {
+            min-height: 46px;
+            padding: 0 17px;
+            border-radius: 14px;
+            font-weight: 700;
+            transition: .18s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px
+        }
+
+        .btn:active {
+            transform: scale(.985)
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(20, 155, 152, .16)
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark)
+        }
+
+        .btn-warm {
+            background: var(--yellow);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(230, 160, 42, .2)
+        }
+
+        .btn-warm:hover {
+            background: #c98618
+        }
+
+        .btn-secondary {
+            background: var(--primary-soft);
+            color: var(--primary-dark)
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted)
+        }
+
+        .btn-danger {
+            background: var(--red-soft);
+            color: #b23c47
+        }
+
+        .btn-full {
+            width: 100%
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-soft)
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+        .wrap {
+            flex-wrap: wrap
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .small {
+            font-size: 13px
+        }
+
+        .tiny {
+            font-size: 12px
+        }
+
+        .bold {
+            font-weight: 800
+        }
+
+        .section {
+            padding: 17px 0
+        }
+
+        #counterSalesControls {
+            padding: 17px
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px
+        }
+
+        .section-title h2,
+        .section-title h3 {
+            margin: 0
+        }
+
+        .home-choice-card {
+            padding: 20px;
+            text-align: left;
+            min-height: 164px;
+            transition: .18s
+        }
+
+        .home-choice-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--yellow)
+        }
+
+        .home-choice-card.takeaway {
+            background: var(--yellow-soft);
+            border-color: #f2d79c
+        }
+
+        .restaurant-directory {
+            padding: 18px;
+            background: #fffdf4
+        }
+
+        .restaurant-directory-list {
+            display: grid;
+            gap: 10px
+        }
+
+        .restaurant-id-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #f0dfad;
+            border-radius: 14px;
+            background: #fff8df
+        }
+
+        .restaurant-id-code {
+            padding: 5px 9px;
+            border-radius: 8px;
+            background: #ffe9a3;
+            color: #765006;
+            font-weight: 800;
+            font-family: Consolas, monospace
+        }
+
+        .copy-id-btn {
+            min-height: 36px;
+            padding: 0 12px;
+            border-radius: 10px;
+            background: #f3c34e;
+            color: #5e4104;
+            font-size: 12px;
+            font-weight: 800
+        }
+
+        body.home-mode {
+            background: #fff8df
+        }
+
+        body.home-mode .topbar {
+            background: rgba(255, 252, 235, .96);
+            border-bottom-color: #f0dfad
+        }
+
+        body.home-mode .brand-mark {
+            background: var(--yellow);
+            color: #fffdf2;
+            box-shadow: 0 8px 18px rgba(230, 160, 42, .28)
+        }
+
+        body.home-mode .icon-btn {
+            background: #fff1bd;
+            color: #946717
+        }
+
+        #home {
+            background: linear-gradient(180deg, #fff8df 0%, #fffdf4 58%, #fff8df 100%);
+        }
+
+        #home .eyebrow {
+            color: #b87908
+        }
+
+        #home .hero h1 {
+            color: #3b2d0d
+        }
+
+        #home .card {
+            border-color: #f0dfad
+            ;
+        }
+
+        #home .home-choice-card:first-child {
+            background: #fffdf4;
+            border-top: 4px solid var(--yellow)
+        }
+
+        #home .home-choice-card.takeaway {
+            background: #fff0b8;
+            border-top: 4px solid #d58e0c;
+        }
+
+        #home .home-choice-card.takeaway h3 {
+            color: #8a5d05
+        }
+
+        #home .btn-secondary {
+            background: #fff1bd;
+            color: #8a5d05
+        }
+
+        #home .btn-primary {
+            background: var(--yellow);
+            color: #fffdf2;
+            box-shadow: 0 8px 20px rgba(230, 160, 42, .25)
+        }
+
+        #home .btn-primary:hover {
+            background: #c98618
+        }
+
+        body.home-mode .bottom-nav {
+            background: #fffdf4;
+            border-top-color: #f0dfad
+        }
+
+        body.home-mode .nav-item.active {
+            background: #fff1bd;
+            color: #8a5d05
+        }
+
+        body.home-mode .cart-fab {
+            background: #d58e0c;
+            box-shadow: 0 12px 30px rgba(213, 142, 12, .28)
+        }
+
+        .search {
+            height: 52px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 15px
+        }
+
+        .search input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--text)
+        }
+
+        .search input::placeholder {
+            color: #9aabab
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            overflow: auto;
+            padding: 14px 0;
+            scrollbar-width: none
+        }
+
+        .chips::-webkit-scrollbar {
+            display: none
+        }
+
+        .chip {
+            white-space: nowrap;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: #546666;
+            font-weight: 700
+        }
+
+        .chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 21px;
+            height: 21px;
+            padding: 0 6px;
+            background: #fff;
+            color: var(--primary-dark);
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800
+        }
+
+        .status.available {
+            background: var(--green-soft);
+            color: #15834d
+        }
+
+        .status.occupied {
+            background: var(--red-soft);
+            color: #b83f49
+        }
+
+        .status.pending {
+            background: var(--yellow-soft);
+            color: #946717
+        }
+
+        .status.processing {
+            background: var(--blue-soft);
+            color: #3978b5
+        }
+
+        .sticky-bottom {
+            position: sticky;
+            bottom: 76px;
+            z-index: 20;
+            background: rgba(244, 248, 248, .92);
+            backdrop-filter: blur(10px);
+            padding: 12px 0;
+            margin-top: 14px
+        }
+
+        .info-banner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: var(--primary-soft);
+            display: grid;
+            place-items: center
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px
+        }
+
+        .empty {
+            text-align: center;
+            padding: 42px 18px
+        }
+
+        .empty-icon {
+            font-size: 46px
+        }
+
+        .restaurant {
+            overflow: hidden
+        }
+
+        .cover {
+            height: 150px;
+            background: linear-gradient(135deg, #e0f4f2, #fff1df);
+            display: grid;
+            place-items: center;
+            font-size: 62px
+        }
+
+        .cover img {
+            display: block;
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            object-position: center
+        }
+
+        .restaurant-body {
+            padding: 17px
+        }
+
+        .restaurant-body h3 {
+            margin: 0 0 5px
+        }
+
+        .restaurant-body p {
+            line-height: 1.55
+        }
+
+        .food {
+            overflow: hidden
+        }
+
+        .food-cover {
+            height: 140px;
+            background: linear-gradient(135deg, #fff1df, #e7f7f6);
+            display: grid;
+            place-items: center;
+            font-size: 55px
+        }
+
+        .food-cover img {
+            display: block;
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            object-position: center
+        }
+
+        .food-body {
+            padding: 15px
+        }
+
+        .food-body h3 {
+            margin: 0 0 6px;
+            font-size: 16px
+        }
+
+        .price {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary-dark)
+        }
+
+        .qty {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .qty button {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #eef7f7;
+            color: var(--primary-dark);
+            font-weight: 800
+        }
+
+        .cart-fab {
+            position: fixed;
+            right: 20px;
+            bottom: 82px;
+            z-index: 40;
+            padding: 13px 17px;
+            border-radius: 16px;
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(20, 155, 152, .26)
+        }
+
+        .table-floors {
+            display: flex;
+            gap: 10px;
+            overflow: auto;
+            margin-bottom: 14px
+        }
+
+        .floor-btn {
+            flex: 0 0 auto;
+            padding: 11px 17px;
+            border-radius: 13px;
+            background: #fff;
+            border: 1px solid var(--line);
+            color: #556868;
+            font-weight: 800
+        }
+
+        .floor-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary)
+        }
+
+        .map-card {
+            padding: 16px
+        }
+
+        .map {
+            position: relative;
+            min-height: 440px;
+            border-radius: 19px;
+            background: #f1f6f6;
+            border: 1px solid var(--line);
+            overflow: hidden;
+            padding: 22px
+        }
+
+        .map::after {
+            content: "💳 Counter";
+            position: absolute;
+            top: 11px;
+            right: 15px;
+            z-index: 2;
+            padding: 6px 9px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            border: 1px solid #e8c66e;
+            color: var(--primary-dark);
+            font-size: 11px;
+            font-weight: 800
+        }
+
+        .map-label {
+            position: absolute;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .9);
+            border: 1px solid var(--line);
+            font-size: 12px;
+            font-weight: 800
+        }
+
+        .map-zone {
+            position: absolute;
+            border: 2px dashed #cbdcdc;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .45);
+            padding: 10px
+        }
+
+        .zone-title {
+            font-size: 12px;
+            color: #738686;
+            font-weight: 800
+        }
+
+        .map-table {
+            position: absolute;
+            width: 52px;
+            height: 40px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            border: 2px solid transparent;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .18s
+        }
+
+        .map-table:hover {
+            transform: translateY(-2px)
+        }
+
+        .map-table.available {
+            background: var(--green-soft);
+            color: #15834d;
+            border-color: #b7e9ca
+        }
+
+        .map-table.occupied {
+            background: var(--red-soft);
+            color: #b83f49;
+            border-color: #f3c1c6
+        }
+
+        .map-table.pending {
+            background: var(--yellow-soft);
+            color: #946717;
+            border-color: #f0d39b
+        }
+
+        .map-table.selected {
+            outline: 4px solid rgba(20, 155, 152, .18);
+            border-color: var(--primary);
+            transform: scale(1.04)
+        }
+
+        .map-table.clickable {
+            cursor: pointer
+        }
+
+        .facility {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 11px;
+            background: #fff;
+            border: 1px solid var(--line);
+            font-size: 12px;
+            font-weight: 800
+        }
+
+        .map-counter {
+            top: 11px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border-color: #e8c66e
+        }
+
+        .map-entrance {
+            bottom: 13px;
+            left: 50%;
+            transform: translateX(-50%)
+        }
+
+        .map-stairs {
+            right: 18px;
+            bottom: 15px
+        }
+
+        .map-lift {
+            left: 18px;
+            bottom: 15px
+        }
+
+        .table-legend {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .table-detail {
+            padding: 17px;
+            margin-top: 14px;
+            display: none
+        }
+
+        .table-detail.show {
+            display: block
+        }
+
+        .restaurant-header {
+            padding: 16px;
+            display: flex;
+            gap: 14px;
+            align-items: center
+        }
+
+        .restaurant-avatar {
+            width: 78px;
+            height: 78px;
+            border-radius: 18px;
+            background: var(--primary-soft);
+            display: grid;
+            place-items: center;
+            font-size: 42px;
+            flex: none
+        }
+
+        .menu-toolbar {
+            margin-top: 13px
+        }
+
+        .note-box {
+            display: block;
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 12px;
+            outline: none;
+            resize: vertical;
+            min-height: 84px
+        }
+
+        .note-box:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(20, 155, 152, .08)
+        }
+
+        .modal-back {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(12, 36, 36, .48);
+            display: none;
+            align-items: flex-end;
+            justify-content: center
+        }
+
+        .modal-back.show {
+            display: flex
+        }
+
+        .modal {
+            width: min(620px, 100%);
+            max-height: 90vh;
+            overflow: auto;
+            background: #fff;
+            border-radius: 24px 24px 0 0;
+            padding: 22px
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+        .close {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: #eef4f4;
+            color: #516565;
+            font-size: 20px
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--line);
+            margin: 14px 0
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 25px;
+            z-index: 200;
+            transform: translate(-50%, 20px);
+            opacity: 0;
+            pointer-events: none;
+            background: #163434;
+            color: #fff;
+            border-radius: 13px;
+            padding: 12px 16px;
+            transition: .25s
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        .timeline {
+            padding-top: 8px
+        }
+
+        .step {
+            display: flex;
+            gap: 12px;
+            position: relative;
+            padding-bottom: 22px
+        }
+
+        .step:last-child {
+            padding-bottom: 0
+        }
+
+        .step:not(:last-child):before {
+            content: "";
+            position: absolute;
+            left: 13px;
+            top: 28px;
+            width: 2px;
+            height: calc(100% - 11px);
+            background: var(--line)
+        }
+
+        .step.done:not(:last-child):before {
+            background: var(--primary)
+        }
+
+        .step-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #edf2f2;
+            color: #869797;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            z-index: 1;
+            flex: none
+        }
+
+        .step.done .step-circle {
+            background: var(--primary);
+            color: #fff
+        }
+
+        .step.current .step-circle {
+            background: var(--blue-soft);
+            color: var(--blue);
+            border: 2px solid var(--blue)
+        }
+
+        .order-card {
+            padding: 16px
+        }
+
+        .order-lines {
+            display: grid;
+            gap: 6px;
+            margin: 14px 0
+        }
+
+        .order-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px
+        }
+
+        .stat {
+            padding: 17px;
+            border-radius: 18px;
+            background: #fff;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-soft)
+        }
+
+        .stat .num {
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 5px
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            overflow: auto;
+            padding: 4px 0 15px
+        }
+
+        .tab {
+            flex: 0 0 auto;
+            padding: 10px 14px;
+            border-radius: 11px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: #566868;
+            font-weight: 800
+        }
+
+        .tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff
+        }
+
+        .counter-map .map {
+            min-height: 480px
+        }
+
+        .payment-box {
+            padding: 17px
+        }
+
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 45;
+            background: #fff;
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px
+        }
+
+        .nav-item {
+            background: transparent;
+            color: #718181;
+            border-radius: 12px;
+            padding: 9px 15px
+        }
+
+        .nav-item.active {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            font-weight: 800
+        }
+
+        .role-note {
+            padding: 12px 14px;
+            background: #f8fbfb;
+            border: 1px dashed var(--line);
+            border-radius: 13px
+        }
+
+        .inline-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .request-card {
+            padding: 14px;
+            border: 1px dashed #cfdede;
+            border-radius: 14px;
+            background: #f8fbfb
+        }
+
+        .member-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--primary-soft);
+            display: grid;
+            place-items: center;
+            font-size: 16px
+        }
+
+        .session-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #eef7f7;
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-weight: 800
+        }
+
+        .success-icon {
+            width: 76px;
+            height: 76px;
+            border-radius: 24px;
+            background: var(--green-soft);
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            font-size: 40px;
+            margin: 0 auto 14px
+        }
+
+        .route-line {
+            stroke: var(--primary);
+            stroke-width: 5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-dasharray: 11 9;
+            animation: routeDash 1.2s linear infinite
+        }
+
+        @keyframes routeDash {
+            to {
+                stroke-dashoffset: -40
+            }
+        }
+
+        @media(max-width:880px) {
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        @media(max-width:640px) {
+            .container {
+                width: calc(100% - 22px)
+            }
+
+            .topbar {
+                padding: 0 12px
+            }
+
+            .hero h1 {
+                font-size: 24px
+            }
+
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr
+            }
+
+            .grid-2.compact-two {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .map {
+                min-height: 390px
+            }
+
+            .map-table {
+                width: 44px;
+                height: 34px;
+                border-radius: 10px;
+                font-size: 11px
+            }
+
+            .cart-fab {
+                bottom: 74px
+            }
+
+            .nav-item {
+                padding: 8px 9px;
+                font-size: 12px
+            }
+
+            .modal {
+                max-height: 88vh
+            }
+
+            .facility {
+                font-size: 11px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">🍜</div>Modern Smart Canteen
+            </div>
+            <div class="top-actions"><button class="icon-btn" title="ติดตามออเดอร์"
+                    onclick="openTrackingModal()">📋</button><button class="icon-btn" title="ตะกร้า"
+                    onclick="openCart()">🛒</button><button class="icon-btn" title="หน้าหลัก"
+                    onclick="go('home')">⌂</button></div>
+        </header>
+
+        <section id="home" class="screen active">
+            <div class="container mobile-wrap">
+                <div class="hero">
+                    <div class="eyebrow">MODERN SMART CANTEEN</div>
+                    <h1>สวัสดี 👋 วันนี้อยากทานอะไร?</h1>
+                    <p>ค้นหาร้าน เลือกโต๊ะ และสั่งอาหารได้ในระบบเดียว</p>
+                </div>
+                <div id="currentTableBanner" class="info-banner card"></div>
+                <div id="sessionActions" style="margin-top:12px"></div>
+                <div class="section">
+                    <div class="section-title">
+                        <h2>เริ่มต้นใช้งาน</h2>
+                    </div>
+                    <div class="grid-2 compact-two"><button class="card home-choice-card"
+                            onclick="useTableMode()">
+                            <div style="font-size:30px">🪑</div>
+                            <h3>เลือกโต๊ะทานที่แคนทีน</h3>
+                            <div class="muted small">เลือกชั้น โซน และโต๊ะก่อนสั่งอาหาร</div>
+                        </button><button class="card home-choice-card takeaway"
+                            onclick="openTakeawayMode()">
+                            <div style="font-size:30px">🥡</div>
+                            <h3>สั่งอาหารกลับบ้าน</h3>
+                            <div class="muted small">เลือกเมนูและชำระเงินออนไลน์</div>
+                        </button></div>
+                    <button class="btn btn-secondary btn-full" style="margin-top:12px" onclick="go('restaurants')">🏪 ค้นหาร้านทั้งหมด</button>
+                </div>
+                <div class="section">
+                    <div class="section-title">
+                        <h2>ร้านแนะนำ</h2><button class="btn btn-secondary"
+                            onclick="go('restaurants')">ดูทั้งหมด</button>
+                    </div>
+                    <div id="homeRestaurants" class="grid-2"></div>
+                </div>
+                <div id="joinMembersHome" class="section"></div>
+            </div>
+        </section>
+
+        <section id="tables" class="screen">
+            <div class="container mobile-wrap">
+                <div class="back-row"><button class="btn btn-ghost" onclick="go('home')">← ย้อนกลับ</button></div>
+                <div class="hero" style="padding-top:12px">
+                    <div class="eyebrow">TABLE MAP</div>
+                    <h1>เลือกโต๊ะของคุณ</h1>
+                    <p>เลือกชั้นและดูตำแหน่งโต๊ะบนแผนที่โรงอาหารก่อนยืนยัน</p>
+                </div>
+                <div id="tableSessionMini"></div>
+                <div class="info-banner card">
+                    <div class="info-icon">🗺️</div>
+                    <div><b>แผนที่หลายชั้น</b>
+                        <div class="muted small">เลือกชั้น 1 หรือชั้น 2 เพื่อดูโซนและโต๊ะ</div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="table-floors" id="floorButtons"></div>
+                    <div class="map-card card">
+                        <div class="section-title">
+                            <h3 id="mapTitle">ชั้น 1</h3><span class="muted small" id="mapSubtitle"></span>
+                        </div>
+                        <div id="canteenMap" class="map"></div>
+                        <div class="table-legend"><span>🟢 ว่าง</span><span>🔴 ไม่ว่าง</span><span>🟡 รอชำระเงิน</span>
+                        </div>
+                    </div>
+                    <div id="selectedTableDetail" class="table-detail card"></div>
+                </div>
+                <div class="sticky-bottom"><button id="confirmTableBtn" class="btn btn-primary btn-full" disabled
+                        onclick="confirmSelectedTable()">ยืนยันการเลือกโต๊ะ</button></div>
+                <div class="section">
+                    <div class="card" style="padding:16px">
+                        <div class="row">
+                            <div><b>เพื่อนมาทีหลัง?</b>
+                                <div class="muted small">สแกน QR ประจำโต๊ะเพื่อเข้าร่วม Table Session เดิม</div>
+                            </div><button class="btn btn-secondary" onclick="openJoinModal()">Join Table</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="restaurants" class="screen">
+            <div class="container mobile-wrap">
+                <div class="back-row"><button class="btn btn-ghost" onclick="go('home')">← ย้อนกลับ</button></div>
+                <div class="hero" style="padding-top:12px">
+                    <div class="eyebrow">RESTAURANT DISCOVERY</div>
+                    <h1>เลือกร้านที่ต้องการสั่ง</h1>
+                    <p>ดูร้านได้แม้ยังไม่เลือกโต๊ะ แต่ต้องมีโต๊ะก่อนจึงจะสั่งอาหารได้</p>
+                </div>
+                <div id="tableStatusMini"></div>
+                <div class="search" style="margin-top:13px"><span>🔍</span><input id="restaurantSearch"
+                        placeholder="ค้นหาร้านหรือเมนู" oninput="renderRestaurants()" /></div>
+                <div class="chips" id="restaurantCategories"></div>
+                <div class="section">
+                    <div class="section-title">
+                        <h2 id="restaurantHeading">ร้านแนะนำ</h2><span class="muted small" id="restaurantCount"></span>
+                    </div>
+                    <div id="restaurantGrid" class="grid-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="menu" class="screen">
+            <div class="container mobile-wrap">
+                <div class="back-row"><button class="btn btn-ghost" onclick="go('restaurants')">←
+                        กลับไปร้านทั้งหมด</button></div>
+                <div class="card restaurant-header">
+                    <div class="restaurant-avatar" id="menuRestaurantIcon">🍛</div>
+                    <div style="min-width:0">
+                        <h2 id="menuRestaurantName" style="margin:0 0 4px"></h2>
+                        <div id="menuRestaurantMeta" class="muted small"></div>
+                    </div>
+                </div>
+                <div id="orderAccessBanner" style="margin-top:13px"></div>
+                <div class="menu-toolbar search"><span>🔍</span><input id="menuSearch" placeholder="ค้นหาเมนูในร้าน"
+                        oninput="renderMenu()" /></div>
+                <div class="chips" id="menuCategories"></div>
+                <div class="section">
+                    <div id="menuGrid" class="grid-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cart" class="screen">
+            <div class="container mobile-wrap">
+                <div class="back-row"><button class="btn btn-ghost" onclick="go('restaurants')">← กลับไปร้าน</button>
+                </div>
+                <div class="hero" style="padding-top:12px">
+                    <div class="eyebrow">CART</div>
+                    <h1>รายการของคุณ</h1>
+                    <p>ตรวจสอบเมนู หมายเหตุ และยอดรวมก่อนสั่ง</p>
+                </div>
+                <div id="cartTableBanner"></div>
+                <div id="cartContent"></div>
+            </div>
+        </section>
+
+        <section id="tracking" class="screen">
+            <div class="container mobile-wrap">
+                <div class="back-row"><button class="btn btn-ghost" onclick="go('home')">← หน้าหลัก</button></div>
+                <div class="hero" style="padding-top:12px">
+                    <div class="eyebrow">ORDER TRACKING</div>
+                    <h1>ติดตามคำสั่งซื้อ</h1>
+                    <p>ดูสถานะ Order ของคุณและร้านที่กำลังทำอาหาร</p>
+                </div>
+                <div id="trackingContent"></div>
+            </div>
+        </section>
+
+        <section id="staff" class="screen">
+            <div class="container">
+                <div class="hero">
+                    <div class="eyebrow">RESTAURANTS</div>
+                    <h1>Order Management</h1>
+                    <p>ร้านอาหารเห็นเฉพาะ Order ของร้านตัวเอง</p>
+                </div>
+                <div class="card" style="padding:17px">
+                    <div class="row">
+                        <div><b id="staffRestaurantName">ภูอาหารตามสั่ง</b>
+                            <div id="staffRestaurantType" class="muted small">ร้านอาหารตามสั่ง</div>
+                        </div><span id="staffRestaurantStatus" class="status available">● เปิดอยู่</span>
+                    </div>
+                </div>
+                <div id="staffStoreSettings" class="card section" style="padding:17px"></div>
+                <div class="grid-4 section">
+                    <div class="stat">
+                        <div class="muted small">ออเดอร์ใหม่</div>
+                        <div id="staffNew" class="num">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="muted small">กำลังเตรียม</div>
+                        <div id="staffPrep" class="num">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="muted small">พร้อมรับ</div>
+                        <div id="staffReady" class="num">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="muted small">เสร็จแล้ว</div>
+                        <div id="staffDone" class="num">0</div>
+                    </div>
+                </div>
+                <div id="staffTabs" class="tabs"></div>
+                <div id="staffOrders" class="section"></div>
+            </div>
+        </section>
+
+        <section id="counter" class="screen">
+            <div class="container">
+                <div class="hero">
+                    <div class="eyebrow">COUNTER / ADMINISTRATOR</div>
+                    <h1>ภาพรวมแคนทีน</h1>
+                    <p>จัดการโต๊ะ สมาชิก Order และการชำระเงิน</p>
+                </div>
+                <div class="grid-4">
+                    <div class="stat">
+                        <div class="muted small">โต๊ะทั้งหมด</div>
+                        <div id="counterTotal" class="num">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="muted small">โต๊ะว่าง</div>
+                        <div id="counterAvailable" class="num">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="muted small">กำลังใช้งาน</div>
+                        <div id="counterOccupied" class="num">0</div>
+                    </div>
+                    <div class="stat">
+                        <div class="muted small">รอชำระเงิน</div>
+                        <div id="counterPending" class="num">0</div>
+                    </div>
+                </div>
+                <div id="counterRestaurantDirectory" class="restaurant-directory card section"></div>
+                <div class="card section" style="padding:17px">
+                    <div class="section-title"><div><h2>เพิ่มร้านค้าเข้าร่วม</h2><div class="muted small">สร้างร้านใหม่พร้อมข้อมูลสำหรับเข้าสู่ระบบ Restaurants</div></div></div>
+                    <button class="btn btn-primary" onclick="openAddRestaurantModal()">+ เพิ่มร้านค้า</button>
+                </div>
+                <div id="counterRequests" class="section"></div>
+                <div class="section">
+                    <div class="section-title">
+                        <h2>Floor Map</h2>
+                        <div class="table-floors" style="margin:0"><button class="floor-btn active" id="counterFloor1"
+                                onclick="setCounterFloor(1)">ชั้น 1</button><button class="floor-btn" id="counterFloor2"
+                                onclick="setCounterFloor(2)">ชั้น 2</button></div>
+                    </div>
+                    <div class="map-card card">
+                        <div id="counterMap" class="map"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="bottom-nav"><button class="nav-item active" onclick="go('home')">⌂ หน้าหลัก</button><button
+                class="nav-item" onclick="go('tables')">🪑 โต๊ะ</button><button class="nav-item" onclick="openCart()">🛒
+                ตะกร้า</button><button class="nav-item" onclick="openRoleMenu()">⚙ ระบบ</button></div>
+        <button class="cart-fab" onclick="openCart()">🛒 ตะกร้า <span class="badge" id="cartBadge">0</span></button>
+        <div id="modalBack" class="modal-back" onclick="closeModal(event)">
+            <div id="modal" class="modal"></div>
+        </div>
+        <div id="toast" class="toast"></div>
+
+        <script>
+            /* ========================= DATA ========================= */
+            const restaurants = [
+                {
+                    id: "phu", name: "ภูอาหารตามสั่ง", type: "อาหาร", icon: "🍛", rating: "4.8", open: true, manualOpen: null, hours: "08.00-18.00 น.", desc: "อาหารตามสั่งร้อน ๆ ทำสดใหม่ทุกจาน", categories: ["ทั้งหมด", "เมนูแนะนำ", "ข้าว", "เส้น", "กับข้าว"], menu: [
+                        { id: "p1", name: "ข้าวกะเพราไก่", desc: "กะเพราไก่ผัดสด เสิร์ฟพร้อมข้าวสวย", price: 50, icon: "🍛", cat: "ข้าว" }, { id: "p2", name: "ข้าวผัดหมู", desc: "ข้าวผัดหมูหอมกระทะ", price: 55, icon: "🍚", cat: "ข้าว" }, { id: "p3", name: "ผัดซีอิ๊วหมู", desc: "เส้นใหญ่ผัดซีอิ๊วกับหมู", price: 55, icon: "🍜", cat: "เส้น" }, { id: "p4", name: "ไข่ดาว", desc: "ไข่ดาวกรอบนอก ไข่แดงเยิ้ม", price: 10, icon: "🍳", cat: "กับข้าว" }, { id: "p5", name: "กะเพราหมูสับ", desc: "หมูสับผัดกะเพราเข้มข้น", price: 50, icon: "🌶️", cat: "เมนูแนะนำ" }]
+                },
+                {
+                    id: "jub", name: "จุ๊บจิ๊บกินน้ำ", type: "เครื่องดื่ม", icon: "🥤", rating: "4.7", open: true, manualOpen: null, hours: "08.00-18.00 น.", desc: "เครื่องดื่มเย็น ๆ สดชื่นทุกแก้ว", categories: ["ทั้งหมด", "ชา", "กาแฟ", "โกโก้", "โซดา"], menu: [
+                        { id: "j1", name: "ชาเย็น", desc: "ชาไทยหอมหวานเย็นชื่นใจ", price: 30, icon: "🧋", cat: "ชา" }, { id: "j2", name: "ชาเขียว", desc: "ชาเขียวเย็นกลมกล่อม", price: 30, icon: "🍵", cat: "ชา" }, { id: "j3", name: "โกโก้เย็น", desc: "โกโก้เข้มข้น หวานกำลังดี", price: 35, icon: "🥤", cat: "โกโก้" }, { id: "j4", name: "อเมริกาโน่เย็น", desc: "กาแฟหอมเข้ม สดชื่น", price: 40, icon: "🧊", cat: "กาแฟ" }, { id: "j5", name: "แดงโซดา", desc: "น้ำแดงซ่า ๆ เย็นชื่นใจ", price: 25, icon: "🍹", cat: "โซดา" }]
+                },
+                {
+                    id: "noodle", name: "ก๋วยเตี๋ยวป้าสม", type: "ก๋วยเตี๋ยว", icon: "🍜", rating: "4.6", open: true, manualOpen: null, hours: "08.00-18.00 น.", desc: "ก๋วยเตี๋ยวร้อน ๆ น้ำซุปหอม", categories: ["ทั้งหมด", "น้ำใส", "ต้มยำ", "แห้ง"], menu: [
+                        { id: "n1", name: "ก๋วยเตี๋ยวหมูน้ำใส", desc: "น้ำซุปหอมใส ลูกชิ้นและหมูนุ่ม", price: 45, icon: "🍜", cat: "น้ำใส" }, { id: "n2", name: "ก๋วยเตี๋ยวต้มยำ", desc: "ต้มยำรสจัด เปรี้ยวเผ็ดกำลังดี", price: 50, icon: "🌶️", cat: "ต้มยำ" }]
+                },
+                {
+                    id: "sweet", name: "Sweet Corner", type: "ของหวาน", icon: "🍰", rating: "4.5", open: true, manualOpen: null, hours: "08.00-18.00 น.", desc: "ขนมหวานและของทานเล่น", categories: ["ทั้งหมด", "เค้ก", "ขนม"], menu: [
+                        { id: "s1", name: "เค้กช็อกโกแลต", desc: "เค้กนุ่มช็อกโกแลตเข้มข้น", price: 45, icon: "🍰", cat: "เค้ก" }, { id: "s2", name: "บราวนี่", desc: "บราวนี่เนื้อหนึบ", price: 35, icon: "🍫", cat: "ขนม" }]
+                }
+            ];
+            const tables = [
+                { id: "T01", floor: 1, zone: "A", capacity: 4, status: "available", x: 12, y: 22 }, { id: "T02", floor: 1, zone: "A", capacity: 4, status: "available", x: 25, y: 22 }, { id: "T03", floor: 1, zone: "A", capacity: 4, status: "occupied", x: 38, y: 22 }, { id: "T04", floor: 1, zone: "B", capacity: 2, status: "available", x: 58, y: 23 }, { id: "T05", floor: 1, zone: "B", capacity: 4, status: "pending", x: 71, y: 23 }, { id: "T06", floor: 1, zone: "B", capacity: 4, status: "available", x: 83, y: 23 }, { id: "T07", floor: 1, zone: "C", capacity: 4, status: "available", x: 24, y: 56 }, { id: "T08", floor: 1, zone: "C", capacity: 6, status: "occupied", x: 43, y: 56 }, { id: "T09", floor: 1, zone: "C", capacity: 4, status: "available", x: 62, y: 56 },
+                { id: "T10", floor: 2, zone: "D", capacity: 4, status: "available", x: 14, y: 24 }, { id: "T11", floor: 2, zone: "D", capacity: 4, status: "occupied", x: 28, y: 24 }, { id: "T12", floor: 2, zone: "E", capacity: 4, status: "available", x: 58, y: 24 }, { id: "T13", floor: 2, zone: "E", capacity: 6, status: "available", x: 72, y: 24 }, { id: "T14", floor: 2, zone: "F", capacity: 2, status: "pending", x: 27, y: 58 }, { id: "T15", floor: 2, zone: "F", capacity: 4, status: "available", x: 56, y: 58 }, { id: "T16", floor: 2, zone: "F", capacity: 4, status: "available", x: 70, y: 58 }
+            ];
+            const state = { role: "customer", user: { id: "U001", name: "User 01", membership: "host" }, session: null, orderMode: "table", currentFloor: 1, selectedTableId: null, changingTable: false, currentRestaurant: null, currentMenuCategory: "ทั้งหมด", restaurantCategory: "ทั้งหมด", cart: [], orders: [], reviews: JSON.parse(localStorage.getItem('smartCanteenReviews') || '[]'), counterFloor: 1, staffFilter: "ทั้งหมด", staffRestaurantId: "phu", counterPaymentQr: null, changeRequests: [] };
+            let currentPage = "home";
+
+            /* ========================= COMMON ========================= */
+            function go(id) { currentPage = id; document.body.classList.toggle('home-mode', id === 'home'); document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); renderAll() }
+            function money(n) { return "฿" + Number(n).toLocaleString("th-TH") }
+            function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window.__toast); window.__toast = setTimeout(() => t.classList.remove('show'), 2200) }
+            function openModal(html) { document.getElementById('modal').innerHTML = html; document.getElementById('modalBack').classList.add('show') }
+            function closeModal(e) { if (!e || e.target.id === 'modalBack') document.getElementById('modalBack').classList.remove('show') }
+            function closeModalNow() { document.getElementById('modalBack').classList.remove('show') }
+            function updateCartBadge() { document.getElementById('cartBadge').textContent = state.cart.reduce((s, x) => s + x.qty, 0) }
+            function getTable(id) { return tables.find(t => t.id === id) }
+            function getSessionTable() { return state.session ? getTable(state.session.tableId) : null }
+            function hasActiveOrder() { return state.orders.some(o => o.status !== "done" && o.tableId === state.session?.tableId) }
+            function hasNewOrder() { return state.orders.some(o => o.status === "new" && o.tableId === state.session?.tableId) }
+            function hasPreparingOrReady() { return state.orders.some(o => (o.status === "preparing" || o.status === "ready") && o.tableId === state.session?.tableId) }
+            function orderStatusLabel(s) { return s === "new" ? "ออเดอร์ใหม่" : s === "preparing" ? "กำลังเตรียมอาหาร" : s === "ready" ? "อาหารพร้อมรับ" : "เสร็จแล้ว" }
+            function orderStatusClass(s) { return s === "new" ? "pending" : s === "preparing" ? "processing" : "available" }
+            function tableLabel(s) { return s === "available" ? "ว่าง" : s === "occupied" ? "ไม่ว่าง" : "รอชำระเงิน" }
+            function tableClass(s) { return s === "available" ? "available" : s === "occupied" ? "occupied" : "pending" }
+            function isHost() { return state.user.membership === "host" }
+            function getStaffRestaurant() { return restaurants.find(r => r.id === state.staffRestaurantId) || restaurants[0] }
+            function isRestaurantOpen(restaurant) { if (typeof restaurant.manualOpen === 'boolean') return restaurant.manualOpen; const now = new Date(); const minutes = now.getHours() * 60 + now.getMinutes(); return minutes >= 480 && minutes < 1080 }
+            function toggleRestaurantOpen() { const restaurant = getStaffRestaurant(); restaurant.manualOpen = !isRestaurantOpen(restaurant); renderAll(); toast(restaurant.manualOpen ? 'เปิดร้านแล้ว' : 'ปิดร้านแล้ว') }
+            function useRestaurantSchedule() { getStaffRestaurant().manualOpen = null; renderAll(); toast('กลับมาเปิด-ปิดอัตโนมัติตามเวลาแล้ว') }
+            function getRestaurantReviews(restaurantId) { return state.reviews.filter(review => review.restaurantId === restaurantId) }
+            function restaurantRating(restaurant) { const reviews = getRestaurantReviews(restaurant.id); return reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) : restaurant.rating }
+            function hasReviewed(orderId) { return state.reviews.some(review => review.orderId === orderId) }
+            function isTakeaway() { return state.orderMode === 'takeaway' }
+            function openTakeawayMode() { state.orderMode = 'takeaway'; closeModalNow(); go('restaurants') }
+            function useTableMode() { state.orderMode = 'table'; go('tables') }
+            function chooseTakeawayTable() { state.orderMode = 'takeaway'; go('tables') }
+            function isTakeawayTableOrder(order) { return order.takeawayWithTable && order.tableId && order.tableId !== 'กลับบ้าน' }
+            function releaseTakeawayTableIfComplete(tableId) {
+                const pending = state.orders.some(order => isTakeawayTableOrder(order) && order.tableId === tableId && order.status !== 'done');
+                if (pending) return;
+                if (state.session?.tableId === tableId) endSession({ clearCart: true });
+                else {
+                    const table = getTable(tableId);
+                    if (table) table.status = 'available';
+                }
+                toast(`รับอาหารแล้ว · โต๊ะ ${tableId} กลับเป็นว่าง`);
+            }
+            function reviewAction(order) { if (order.status !== 'done') return ''; return hasReviewed(order.id) ? '<div class="info-banner" style="margin-top:15px;background:var(--green-soft)"><div class="info-icon">✓</div><div><b>รีวิวแล้ว</b><div class="muted small">ขอบคุณสำหรับความคิดเห็น</div></div></div>' : '<button class="btn btn-secondary btn-full" style="margin-top:15px" onclick="openReviewModal(\'' + order.id + '\')">ให้คะแนนร้านนี้</button>' }
+            function openReviewModal(orderId) { const order = state.orders.find(item => item.id === orderId); if (!order || order.status !== 'done' || hasReviewed(orderId)) return; const restaurant = restaurants.find(item => item.id === order.restaurantId); openModal(`<div class="modal-head"><h2>รีวิว ${restaurant.name}</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">รีวิวจาก Order #${order.id}</p><div class="review-stars" style="display:flex;justify-content:center;gap:8px;margin:18px 0"><button class="review-star" data-rating="1" onclick="selectReviewRating(1)">☆</button><button class="review-star" data-rating="2" onclick="selectReviewRating(2)">☆</button><button class="review-star" data-rating="3" onclick="selectReviewRating(3)">☆</button><button class="review-star" data-rating="4" onclick="selectReviewRating(4)">☆</button><button class="review-star" data-rating="5" onclick="selectReviewRating(5)">☆</button></div><textarea id="reviewComment" class="note-box" maxlength="300" placeholder="เขียนความคิดเห็นเพิ่มเติม (ไม่บังคับ)"></textarea><button class="btn btn-primary btn-full" style="margin-top:14px" onclick="submitReview('${order.id}')">ส่งรีวิว</button>`); window.reviewRating = 0 }
+            function selectReviewRating(rating) { window.reviewRating = rating; document.querySelectorAll('.review-star').forEach(star => { star.textContent = Number(star.dataset.rating) <= rating ? '★' : '☆'; star.style.color = Number(star.dataset.rating) <= rating ? '#e6a02a' : '#718383'; star.style.fontSize = '32px' }) }
+            function submitReview(orderId) { const order = state.orders.find(item => item.id === orderId); if (!order || order.status !== 'done' || hasReviewed(orderId)) return; if (!window.reviewRating) { toast('กรุณาเลือกคะแนนก่อน'); return } state.reviews.push({ orderId, restaurantId: order.restaurantId, userId: state.user.id, rating: window.reviewRating, comment: document.getElementById('reviewComment').value.trim() }); localStorage.setItem('smartCanteenReviews', JSON.stringify(state.reviews)); window.reviewRating = 0; closeModalNow(); toast('ส่งรีวิวเรียบร้อยแล้ว'); renderAll() }
+            function openTrackingModal() { if (!state.orders.length) { openModal(`<div class="modal-head"><h2>ติดตามออเดอร์</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="empty"><div class="empty-icon">📋</div><h3>ยังไม่มีออเดอร์</h3><p class="muted">เมื่อสั่งอาหารแล้ว สถานะจะแสดงที่นี่</p><button class="btn btn-primary" onclick="closeModalNow();go('restaurants')">ค้นหาร้าน</button></div>`); return } const steps = { new: 'รับคำสั่งซื้อ', preparing: 'กำลังเตรียมอาหาร', ready: 'อาหารพร้อมรับ', done: 'รับอาหารแล้ว' }; openModal(`<div class="modal-head"><h2>ติดตามออเดอร์</h2><button class="close" onclick="closeModalNow()">×</button></div>${state.orders.slice().reverse().map(order => { const total = order.items.reduce((sum, item) => sum + item.price * item.qty, 0); return `<div class="card" style="padding:15px;margin-top:12px"><div class="row"><div><b>Order #${order.id}</b><div class="muted small">${order.restaurant} · ${order.tableId === 'กลับบ้าน' ? 'กลับบ้าน' : 'โต๊ะ ' + order.tableId}</div></div><span class="status ${orderStatusClass(order.status)}">${steps[order.status]}</span></div><div class="muted small" style="margin-top:10px">${order.items.map(item => `${item.name} × ${item.qty}`).join(' · ')}</div><div class="row" style="margin-top:10px"><span>ยอดรวม</span><b>${money(total)}</b></div>${order.status === 'ready' ? '<div class="info-banner" style="margin-top:12px;background:var(--green-soft)"><div class="info-icon">🟢</div><div><b>อาหารพร้อมรับแล้ว</b><div class="muted small">กรุณาไปรับอาหารที่หน้าร้าน</div></div></div>' : ''}</div>` }).join('')}<button class="btn btn-secondary btn-full" style="margin-top:14px" onclick="closeModalNow();go('tracking')">ดูรายละเอียดทั้งหมด</button>`) }
+
+            /* ========================= SESSION ========================= */
+            function createSession(tableId) { state.session = { id: "S" + Date.now(), tableId, hostId: state.user.id, memberIds: [state.user.id], status: "active" }; state.user.membership = "host"; state.orderMode = 'table' }
+            function currentMemberCount() { return state.session ? state.session.memberIds.length : 0 }
+            function sessionMembersHtml() { if (!state.session) return ''; return state.session.memberIds.map((id, i) => `<div class="row" style="padding:7px 0"><div class="row" style="justify-content:flex-start"><div class="member-avatar">👤</div><div><b>${id === state.session.hostId ? 'User 01' : 'User ' + String(i + 1).padStart(2, '0')}</b><div class="muted tiny">${id === state.session.hostId ? 'Host' : 'Member'}</div></div></div></div>`).join('') }
+            function endSession({ clearCart = false } = {}) { if (!state.session) return; const t = getTable(state.session.tableId); if (t && t.status === 'occupied') t.status = 'available'; state.session = null; state.user.membership = "host"; if (clearCart) state.cart = []; state.selectedTableId = null; updateCartBadge() }
+
+            /* ========================= HOME ========================= */
+            function renderHome() {
+                const banner = document.getElementById('currentTableBanner');
+                banner.style.display = state.session ? 'flex' : 'none';
+                if (state.session) { const t = getSessionTable(); banner.innerHTML = `<div class="info-icon">🪑</div><div style="flex:1"><b>โต๊ะปัจจุบัน · ${t.id}</b><div class="muted small">ชั้น ${t.floor} · Zone ${t.zone} · ${t.capacity} ที่นั่ง · 👥 ${currentMemberCount()} คน</div></div><button class="btn btn-secondary" onclick="go('tables')">จัดการ</button>` } else { banner.innerHTML = `<div class="info-icon">🪑</div><div style="flex:1"><b>ยังไม่ได้เลือกโต๊ะ</b><div class="muted small">ดูร้านและเมนูได้ แต่ยังสั่งอาหารไม่ได้</div></div><button class="btn btn-primary" onclick="go('tables')">เลือกโต๊ะ</button>` }
+                document.getElementById('sessionActions').style.display = state.session ? 'block' : 'none';
+                document.getElementById('sessionActions').innerHTML = state.session ? `<div class="card" style="padding:16px"><div class="section-title"><h3>Table Session</h3><span class="session-pill">● ACTIVE</span></div><div class="grid-2 compact-two"><button class="btn btn-secondary" onclick="showRoute(state.session.tableId)">🧭 ดูเส้นทาง</button><button class="btn btn-secondary" onclick="openInviteModal()">👥 เชิญเพื่อน</button></div><div class="grid-2 compact-two" style="margin-top:8px"><button class="btn btn-secondary" onclick="openChangeTableFlow()">เปลี่ยนโต๊ะ</button><button class="btn btn-danger" onclick="openCancelTableFlow()">${isHost() ? 'ยกเลิกโต๊ะ' : 'ออกจากโต๊ะ'}</button></div></div>` : `<div class="card" style="padding:16px"><div class="section-title"><h3>สั่งอาหารกลับบ้าน</h3><span class="status available">กลับบ้าน</span></div><button class="btn btn-primary btn-full" onclick="openTakeawayMode()">สั่งกลับบ้าน</button></div>`;
+                document.getElementById('homeRestaurants').innerHTML = restaurants.slice(0, 2).map(restaurantCard).join('');
+                document.getElementById('joinMembersHome').innerHTML = state.session ? `<div class="card" style="padding:16px"><div class="section-title"><h3>สมาชิกโต๊ะ ${state.session.tableId}</h3><span class="muted small">${currentMemberCount()} คน</span></div>${sessionMembersHtml()}</div>` : '';
+            }
+
+            /* ========================= TABLES ========================= */
+            function setFloor(f) { state.currentFloor = f; state.selectedTableId = null; renderTableMap() }
+            function renderTables() { document.getElementById('floorButtons').innerHTML = `<button class="floor-btn ${state.currentFloor === 1 ? 'active' : ''}" onclick="setFloor(1)">ชั้น 1 · 9 โต๊ะ</button><button class="floor-btn ${state.currentFloor === 2 ? 'active' : ''}" onclick="setFloor(2)">ชั้น 2 · 7 โต๊ะ</button>`; document.getElementById('tableSessionMini').innerHTML = state.session ? renderSessionMini() : ''; renderTableMap() }
+            function renderSessionMini() { const t = getSessionTable(); return `<div class="card" style="padding:15px;margin:14px 0"><div class="row"><div><b>โต๊ะปัจจุบัน · ${t.id}</b><div class="muted small">ชั้น ${t.floor} · Zone ${t.zone} · 👥 ${currentMemberCount()} คน</div></div><span class="status occupied">● ใช้งาน</span></div><div class="inline-actions" style="margin-top:10px"><button class="btn btn-secondary" onclick="showRoute('${t.id}')">🧭 เส้นทาง</button><button class="btn btn-secondary" onclick="openChangeTableFlow()">เปลี่ยนโต๊ะ</button><button class="btn btn-danger" onclick="openCancelTableFlow()">${isHost() ? 'ยกเลิกโต๊ะ' : 'ออกจากโต๊ะ'}</button></div></div>` }
+            function renderTableMap() { const floorTables = tables.filter(t => t.floor === state.currentFloor); document.getElementById('mapTitle').textContent = `ชั้น ${state.currentFloor}`; document.getElementById('mapSubtitle').textContent = `${floorTables.length} โต๊ะ`; const map = document.getElementById('canteenMap'); map.innerHTML = `<div class="map-label" style="top:14px;left:15px">โซนทานอาหาร ชั้น ${state.currentFloor}</div><div class="map-zone" style="left:5%;top:16%;width:46%;height:30%"><div class="zone-title">ZONE ${state.currentFloor === 1 ? 'A' : 'D'}</div></div><div class="map-zone" style="left:54%;top:16%;width:41%;height:30%"><div class="zone-title">ZONE ${state.currentFloor === 1 ? 'B' : 'E'}</div></div><div class="map-zone" style="left:15%;top:50%;width:70%;height:34%"><div class="zone-title">ZONE ${state.currentFloor === 1 ? 'C' : 'F'}</div></div><div class="facility map-entrance">🚪 ทางเข้า</div><div class="facility map-stairs">🪜 บันได</div><div class="facility map-lift">🛗 ลิฟต์</div><div class="facility" style="top:11px;right:15px">${state.currentFloor === 1 ? '🍛 ร้านอาหาร' : '🥤 ร้านเครื่องดื่ม'}</div>`; floorTables.forEach(t => { const el = document.createElement('button'); el.className = `map-table ${t.status} ${state.selectedTableId === t.id ? 'selected' : ''}`; el.style.left = t.x + '%'; el.style.top = t.y + '%'; el.textContent = t.id; el.title = `${t.id} · Zone ${t.zone} · ${t.capacity} ที่นั่ง · ${tableLabel(t.status)}`; el.onclick = () => openTableInfo(t.id); map.appendChild(el) }); renderSelectedTable() }
+            function openTableInfo(id) { const t = getTable(id); if (t.status === 'available') { state.selectedTableId = id; renderTableMap(); toast(`เลือก ${id} แล้ว`) } else { openModal(`<div class="modal-head"><h2>โต๊ะ ${t.id}</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="info-banner" style="margin:14px 0"><div class="info-icon">${t.status === 'occupied' ? '🔴' : '🟡'}</div><div><b>${tableLabel(t.status)}</b><div class="muted small">ชั้น ${t.floor} · Zone ${t.zone} · ${t.capacity} ที่นั่ง</div></div></div>${t.status === 'occupied' ? '<p class="muted small">โต๊ะนี้มีผู้ใช้งานอยู่แล้ว หากคุณเป็นเพื่อน สามารถ Join ผ่าน QR ประจำโต๊ะได้</p>' : '<p class="muted small">โต๊ะกำลังรอการชำระเงิน ไม่สามารถเลือกใช้ใหม่ได้ในขณะนี้</p>'}<button class="btn btn-secondary btn-full" onclick="closeModalNow();openJoinModal()">Join / เปลี่ยนโต๊ะอื่น</button></div>`) } }
+            function renderSelectedTable() { const box = document.getElementById('selectedTableDetail'); const btn = document.getElementById('confirmTableBtn'); if (!state.selectedTableId) { box.classList.remove('show'); box.innerHTML = ''; btn.disabled = true; return } const t = getTable(state.selectedTableId); box.classList.add('show'); box.innerHTML = `<div class="section-title"><h3>โต๊ะ ${t.id}</h3><span class="status available">● ว่าง</span></div><div class="grid-2 compact-two"><div><div class="muted tiny">ตำแหน่ง</div><b>ชั้น ${t.floor} · Zone ${t.zone}</b></div><div><div class="muted tiny">จำนวนที่นั่ง</div><b>${t.capacity} ที่นั่ง</b></div></div><div class="inline-actions" style="margin-top:12px"><button class="btn btn-secondary" onclick="showRoute('${t.id}')">🧭 ดูเส้นทาง</button><button class="btn btn-danger" onclick="state.selectedTableId=null;renderTableMap()">ยกเลิกการเลือก</button></div>`; btn.disabled = false }
+            function confirmSelectedTable() { if (!state.selectedTableId) return; const t = getTable(state.selectedTableId); if (t.status !== 'available') { toast('โต๊ะนี้ถูกใช้งานแล้ว'); return } if (state.session && !state.changingTable) { toast('คุณมี Table Session อยู่แล้ว'); return } const changing = state.changingTable && state.session; openModal(`<div class="modal-head"><h2>${changing ? 'ยืนยันการเปลี่ยนโต๊ะ' : 'ยืนยันการเลือกโต๊ะ'}</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="card" style="padding:15px;margin:14px 0"><div class="row"><div><b>โต๊ะ ${t.id}</b><div class="muted small">ชั้น ${t.floor} · Zone ${t.zone}</div></div><span class="status available">● ว่าง</span></div><div class="muted small" style="margin-top:10px">${t.capacity} ที่นั่ง · ${changing ? 'โต๊ะเดิมจะถูกปล่อยว่างทันที' : 'หลังยืนยันจะสร้าง Table Session'}</div></div><div class="inline-actions"><button class="btn btn-secondary" onclick="closeModalNow()">ยกเลิก</button><button class="btn btn-primary" onclick="confirmTableNow('${t.id}')">${changing ? 'ยืนยันการเปลี่ยนโต๊ะ' : 'ยืนยันการเลือกโต๊ะ'}</button></div>`) }
+            function confirmTableNow(id) { const t = getTable(id); if (t.status !== 'available') { closeModalNow(); toast('โต๊ะถูกใช้งานแล้ว'); return } if (state.changingTable && state.session) { const old = getTable(state.session.tableId); if (old) old.status = 'available'; t.status = 'occupied'; state.session.tableId = id; state.changingTable = false; state.selectedTableId = null; closeModalNow(); toast(`เปลี่ยนเป็นโต๊ะ ${id} สำเร็จ`); setTimeout(() => go('restaurants'), 300); return } const takeaway = isTakeaway(); t.status = 'occupied'; createSession(id); if (takeaway) state.orderMode = 'takeaway'; state.selectedTableId = null; closeModalNow(); toast(`เลือกโต๊ะ ${id} สำเร็จ`); setTimeout(() => go('restaurants'), 300) }
+            function showRoute(id) { const t = getTable(id); openModal(`<div class="modal-head"><h2>เส้นทางไปโต๊ะ ${id}</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="card" style="padding:12px;margin:14px 0"><svg viewBox="0 0 360 250" width="100%" height="250"><rect x="8" y="8" width="344" height="234" rx="18" fill="#f1f6f6" stroke="#e2eded"/><rect x="24" y="38" width="125" height="70" rx="14" fill="#fff" stroke="#cbdcdc" stroke-dasharray="5 4"/><text x="34" y="57" font-size="11" fill="#718383">ZONE ${t.zone}</text><circle cx="88" cy="80" r="15" fill="#e8f8ef" stroke="#1fa365"/><text x="78" y="84" font-size="10" font-weight="700">${id}</text><text x="24" y="222" font-size="12" fill="#173636">🚪 ทางเข้า</text><text x="250" y="222" font-size="12" fill="#173636">🪜 บันได</text><path class="route-line" d="M75 215 C75 180 120 170 120 135 C120 110 90 96 88 80"/></svg></div><div class="info-banner"><div class="info-icon">🧭</div><div><b>เส้นทางตัวอย่าง</b><div class="muted small">ทางเข้า → ${t.floor === 1 ? 'Zone ' + t.zone : 'บันได → ชั้น 2 → Zone ' + t.zone} → ${id}</div></div></div><button class="btn btn-primary btn-full" style="margin-top:14px" onclick="closeModalNow()">เข้าใจแล้ว</button></div>`) }
+
+            /* ========================= TABLE CANCEL / CHANGE ========================= */
+            function openCancelTableFlow() {
+                if (!state.session) return; if (!isHost()) { if (hasPreparingOrReady()) { toast('ไม่สามารถออกจากโต๊ะขณะมีอาหารกำลังดำเนินการ'); return } openModal(`<div class="modal-head"><h2>ออกจากโต๊ะ ${state.session.tableId}?</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">คุณยังไม่ได้สั่งอาหาร จึงสามารถออกจาก Table Session นี้ได้ทันที</p><div class="inline-actions"><button class="btn btn-secondary" onclick="closeModalNow()">กลับ</button><button class="btn btn-danger" onclick="closeModalNow();leaveTable()">ยืนยันการออกจากโต๊ะ</button></div>`); return } if (hasPreparingOrReady()) { openModal(`<div class="modal-head"><h2>ไม่สามารถยกเลิกโต๊ะได้</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="empty"><div class="empty-icon">🔒</div><h3>มี Order ที่กำลังดำเนินการ</h3><p class="muted">กรุณารับอาหารและชำระเงินก่อนจึงจะสิ้นสุด Table Session ได้</p><button class="btn btn-primary btn-full" onclick="closeModalNow();go('tracking')">ดู Order</button></div>`); return }
+                if (state.cart.length && !state.orders.some(o => o.tableId === state.session.tableId)) { openModal(`<div class="modal-head"><h2>ยกเลิกโต๊ะ ${state.session.tableId}?</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">คุณมีรายการอาหารใน Cart ที่ยังไม่ได้ส่งให้ร้าน</p><div class="request-card">หากยกเลิกโต๊ะ รายการจะยังไม่ถูกสั่ง และคุณสามารถเลือกว่าจะเก็บหรือล้าง Cart</div><div class="inline-actions" style="margin-top:14px"><button class="btn btn-secondary" onclick="closeModalNow()">กลับไป Cart</button><button class="btn btn-danger" onclick="openCancelCartChoice()">ยกเลิกโต๊ะ</button></div>`); return }
+                if (hasNewOrder()) { openModal(`<div class="modal-head"><h2>มี Order ที่ส่งแล้ว</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">Order จะไม่ถูกลบอัตโนมัติ แม้คุณจะยกเลิก Table Session</p><div class="inline-actions"><button class="btn btn-secondary" onclick="closeModalNow()">ยกเลิก</button><button class="btn btn-primary" onclick="closeModalNow();openChangeRequest('cancel')">ติดต่อ Counter</button></div>`); return }
+                confirmCancelNow()
+            }
+            function openCancelCartChoice() { openModal(`<div class="modal-head"><h2>จัดการ Cart</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">ต้องการเก็บรายการไว้หรือเริ่มใหม่?</p><div class="grid-2 compact-two"><button class="btn btn-secondary" onclick="cancelTable({clearCart:false})">เก็บ Cart</button><button class="btn btn-danger" onclick="cancelTable({clearCart:true})">ล้าง Cart</button></div>`) }
+            function confirmCancelNow() { openModal(`<div class="modal-head"><h2>ยกเลิกโต๊ะ ${state.session.tableId}?</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">โต๊ะจะกลับเป็นว่างและ Table Session จะสิ้นสุด</p><div class="inline-actions"><button class="btn btn-secondary" onclick="closeModalNow()">กลับ</button><button class="btn btn-danger" onclick="cancelTable({clearCart:false})">ยืนยันการยกเลิก</button></div>`) }
+            function cancelTable({ clearCart = false } = {}) { const old = state.session?.tableId; if (!old) return; endSession({ clearCart }); closeModalNow(); toast(`ยกเลิกโต๊ะ ${old} แล้ว โต๊ะกลับเป็นว่าง`); go('tables') }
+            function openChangeTableFlow() { if (!state.session) return; if (hasPreparingOrReady()) { openModal(`<div class="modal-head"><h2>ยังเปลี่ยนโต๊ะไม่ได้</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="empty"><div class="empty-icon">🔒</div><p class="muted">มี Order ที่กำลังเตรียมหรือพร้อมรับ กรุณารับอาหารและชำระเงินก่อน</p><button class="btn btn-primary btn-full" onclick="closeModalNow();go('tracking')">ดู Order</button></div>`); return } if (hasActiveOrder()) { openChangeRequest('change'); return } state.changingTable = true; state.selectedTableId = null; closeModalNow(); go('tables') }
+            function openChangeRequest(type) { const old = state.session?.tableId; if (!old) return; state.changeRequests.push({ id: 'R' + Date.now(), type, oldTable: old, status: 'pending' }); closeModalNow(); toast(type === 'change' ? 'ส่งคำขอเปลี่ยนโต๊ะให้ Counter แล้ว' : 'ส่งคำขอยกเลิกให้ Counter แล้ว'); go('counter') }
+            function openJoinModal() { openModal(`<div class="modal-head"><h2>เข้าร่วมโต๊ะ</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">จำลองการสแกน QR ประจำโต๊ะสำหรับเพื่อนที่มาทีหลัง</p><div class="card" style="padding:18px;margin:14px 0;text-align:center"><div style="font-size:74px">▣</div><h3>TABLE T12</h3><div class="muted small">ชั้น 2 · Zone E · 4 ที่นั่ง</div></div><button class="btn btn-primary btn-full" onclick="joinTable('T12')">เข้าร่วมโต๊ะ T12</button>`) }
+            function joinTable(id) { const t = getTable(id); if (!t) return; if (state.session) { toast('คุณอยู่ใน Table Session อยู่แล้ว'); return } const existingState = t.status === 'available' ? 'available' : 'occupied'; state.session = { id: 'S' + Date.now(), tableId: id, hostId: 'UHOST', memberIds: [state.user.id], status: 'active' }; state.user.membership = 'member'; state.orderMode = 'table'; if (existingState === 'available') t.status = 'occupied'; closeModalNow(); toast(`เข้าร่วมโต๊ะ ${id} สำเร็จ`); go('restaurants') }
+            function openInviteModal() { if (!state.session) return; openModal(`<div class="modal-head"><h2>เชิญเพื่อนเข้าร่วมโต๊ะ ${state.session.tableId}</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="card" style="padding:20px;text-align:center;margin:14px 0"><div style="font-size:95px">▣</div><h3>TABLE ${state.session.tableId}</h3><div class="muted small">ชั้น ${getSessionTable().floor} · Zone ${getSessionTable().zone}</div><div class="session-pill" style="margin-top:10px">👥 ${currentMemberCount()} คน</div></div><button class="btn btn-primary btn-full" onclick="closeModalNow();toast('เปิด QR สำหรับเชิญเพื่อนแล้ว')">ปิด</button>`) }
+            function leaveTable() { if (!state.session || isHost()) return; if (hasPreparingOrReady()) { toast('ไม่สามารถออกจากโต๊ะขณะมีอาหารกำลังดำเนินการ'); return } const tableId = state.session.tableId; state.session.memberIds = state.session.memberIds.filter(id => id !== state.user.id); state.user.membership = 'host'; toast(`ออกจากโต๊ะ ${tableId} แล้ว`); if (state.session.memberIds.length === 0) { endSession({ clearCart: false }) } renderAll() }
+
+            /* ========================= RESTAURANTS ========================= */
+            function renderRestaurantCategories() { const cats = ['ทั้งหมด', 'อาหาร', 'เครื่องดื่ม', 'ก๋วยเตี๋ยว', 'ของหวาน', 'อื่นๆ']; document.getElementById('restaurantCategories').innerHTML = cats.map(c => `<button class="chip ${state.restaurantCategory === c ? 'active' : ''}" onclick="setRestaurantCategory('${c}')">${c === 'ทั้งหมด' ? 'ทั้งหมด' : c === 'อาหาร' ? '🍛 อาหาร' : c === 'เครื่องดื่ม' ? '🥤 เครื่องดื่ม' : c === 'ก๋วยเตี๋ยว' ? '🍜 ก๋วยเตี๋ยว' : c === 'ของหวาน' ? '🍰 ของหวาน' : '🍱 อื่นๆ'}</button>`).join('') }
+            function setRestaurantCategory(c) { state.restaurantCategory = c; renderRestaurants() }
+            function renderTableStatusMini() { document.getElementById('tableStatusMini').innerHTML = state.session ? `<div class="info-banner card"><div class="info-icon">🪑</div><div style="flex:1"><b>${isTakeaway() ? 'สั่งกลับบ้าน · โต๊ะรออาหาร ' : 'โต๊ะ '}${state.session.tableId}</b><div class="muted small">ชั้น ${getSessionTable().floor} · Zone ${getSessionTable().zone} · 👥 ${currentMemberCount()} คน</div></div><button class="btn btn-secondary" onclick="go('tables')">จัดการโต๊ะ</button></div>` : isTakeaway() ? `<div class="info-banner card"><div class="info-icon">🥡</div><div style="flex:1"><b>สั่งกลับบ้านโดยไม่ใช้โต๊ะ</b><div class="muted small">เพิ่มอาหารลงตะกร้าและรับอาหารที่หน้าร้านได้เลย</div></div><button class="btn btn-secondary" onclick="chooseTakeawayTable()">เลือกโต๊ะรอ</button></div>` : `<div class="info-banner card"><div class="info-icon">ℹ️</div><div style="flex:1"><b>ยังไม่ได้เลือกโต๊ะ</b><div class="muted small">สามารถดูร้านและเมนูได้ แต่เพิ่มลงตะกร้าไม่ได้</div></div><button class="btn btn-primary" onclick="go('tables')">เลือกโต๊ะ</button></div>` }
+            function renderRestaurants() { renderRestaurantCategories(); renderTableStatusMini(); const q = (document.getElementById('restaurantSearch')?.value || '').trim().toLowerCase(); let list = restaurants.filter(r => { const catOk = state.restaurantCategory === 'ทั้งหมด' || r.type === state.restaurantCategory; const qOk = !q || r.name.toLowerCase().includes(q) || r.type.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.menu.some(m => (m.name + ' ' + m.desc).toLowerCase().includes(q)); return catOk && qOk }); document.getElementById('restaurantHeading').textContent = q ? `ผลการค้นหา “${q}”` : state.restaurantCategory === 'ทั้งหมด' ? 'ร้านแนะนำ' : `ร้าน${state.restaurantCategory}`; document.getElementById('restaurantCount').textContent = `${list.length} ร้าน`; document.getElementById('restaurantGrid').innerHTML = list.length ? list.map(restaurantCard).join('') : `<div class="card empty" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>ไม่พบร้านที่ค้นหา</h3><p class="muted">ลองค้นหาด้วยคำอื่น หรือเลือกประเภทอื่น</p><button class="btn btn-secondary" onclick="state.restaurantCategory='ทั้งหมด';document.getElementById('restaurantSearch').value='';renderRestaurants()">ดูร้านทั้งหมด</button></div>` }
+            function restaurantCard(r) { const open = isRestaurantOpen(r); return `<div class="card restaurant"><div class="cover">${r.image ? `<img src="${r.image}" alt="${r.name}" style="width:100%;height:100%;object-fit:cover">` : r.icon}</div><div class="restaurant-body"><div class="row"><h3>${r.name}</h3><span class="small">⭐ ${restaurantRating(r)}</span></div><div class="muted small">${r.type}</div><div class="muted small">เวลาเปิด-ปิด: ${r.hours}</div><p class="muted small">${r.desc}</p><div class="row"><span class="status ${open ? 'available' : 'occupied'}">${open ? '● เปิดอยู่' : '● ปิดอยู่'}</span><span class="muted tiny">${r.menu.length} เมนู · ${getRestaurantReviews(r.id).length} รีวิว</span></div><button class="btn btn-primary btn-full" style="margin-top:13px" onclick="openRestaurant('${r.id}')">ดูเมนู</button></div></div>` }
+
+            /* ========================= MENU + NOTES ========================= */
+            function openRestaurant(id) { state.currentRestaurant = restaurants.find(r => r.id === id); state.currentMenuCategory = 'ทั้งหมด'; document.getElementById('menuRestaurantIcon').textContent = state.currentRestaurant.icon; document.getElementById('menuRestaurantName').textContent = state.currentRestaurant.name; document.getElementById('menuRestaurantMeta').textContent = `${state.currentRestaurant.type} · ⭐ ${state.currentRestaurant.rating} · ${isRestaurantOpen(state.currentRestaurant) ? 'เปิดอยู่' : 'ปิดอยู่'} · เปิด-ปิด ${state.currentRestaurant.hours}`; document.getElementById('menuSearch').value = ''; go('menu') }
+            function renderMenuAccessBanner() { const el = document.getElementById('orderAccessBanner'); if (state.session) { el.innerHTML = `<div class="info-banner card"><div class="info-icon">🪑</div><div><b>${isTakeaway() ? 'สั่งกลับบ้าน · รออาหารที่โต๊ะ ' : 'โต๊ะ '}${state.session.tableId} พร้อมสั่งอาหาร</b><div class="muted small">${isTakeaway() ? 'เมื่อรับอาหารแล้ว ระบบจะปลดล็อคโต๊ะให้อัตโนมัติ' : 'หมายเหตุของแต่ละเมนูจะถูกส่งให้ร้านด้วย'}</div></div></div>` } else if (isTakeaway()) { el.innerHTML = `<div class="info-banner card"><div class="info-icon">🥡</div><div style="flex:1"><b>โหมดสั่งกลับบ้าน</b><div class="muted small">ไม่ต้องจองโต๊ะ · รับอาหารที่หน้าร้าน หรือเลือกโต๊ะเพื่อรออาหาร</div></div><button class="btn btn-secondary" onclick="chooseTakeawayTable()">เลือกโต๊ะรอ</button></div>` } else { el.innerHTML = `<div class="info-banner card" style="background:#fffaf0"><div class="info-icon">🔒</div><div style="flex:1"><b>โหมดดูเมนู</b><div class="muted small">ยังไม่ได้เลือกโต๊ะ คุณสามารถดูเมนูและราคาได้ แต่ยังสั่งไม่ได้</div></div><button class="btn btn-primary" onclick="go('tables')">เลือกโต๊ะ</button></div>` } }
+            function setMenuCategory(c) { state.currentMenuCategory = c; renderMenu() }
+            function renderMenu() { if (!state.currentRestaurant) return; renderMenuAccessBanner(); const cats = state.currentRestaurant.categories; document.getElementById('menuCategories').innerHTML = cats.map(c => `<button class="chip ${state.currentMenuCategory === c ? 'active' : ''}" onclick="setMenuCategory('${c}')">${c}</button>`).join(''); const q = (document.getElementById('menuSearch').value || '').toLowerCase(); const list = state.currentRestaurant.menu.filter(m => (state.currentMenuCategory === 'ทั้งหมด' || m.cat === state.currentMenuCategory) && (!q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q))); document.getElementById('menuGrid').innerHTML = list.length ? list.map(foodCard).join('') : `<div class="card empty" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>ไม่พบเมนู</h3><p class="muted">ลองค้นหาด้วยคำอื่น</p></div>` }
+            function foodCard(m) { const open = isRestaurantOpen(state.currentRestaurant); const canOrder = state.session || isTakeaway(); return `<div class="card food"><div class="food-cover">${m.icon}</div><div class="food-body"><h3>${m.name}</h3><div class="muted small">${m.desc}</div><div class="row" style="margin-top:12px"><span class="price">${money(m.price)}</span><button class="btn btn-primary" ${(!canOrder || !open) ? 'disabled' : ''} onclick="openFoodModal('${m.id}')">+ เพิ่ม</button></div>${!canOrder ? '<div class="muted tiny" style="margin-top:8px">🪑 เลือกโต๊ะหรือเลือกสั่งกลับบ้านก่อน</div>' : ''}${isTakeaway() ? '<div class="muted tiny" style="margin-top:8px">🥡 รับอาหารที่หน้าร้าน</div>' : ''}${!open ? '<div class="muted tiny" style="margin-top:8px">🔒 ร้านปิดอยู่</div>' : ''}</div></div>` }
+            function openFoodModal(menuId) { const m = state.currentRestaurant.menu.find(x => x.id === menuId); if (!state.session) { openModal(`<div class="modal-head"><h2>กรุณาเลือกโต๊ะก่อน</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="empty"><div class="empty-icon">🪑</div><p class="muted">คุณยังสามารถดูเมนูได้ แต่การสั่งอาหารต้องผูกกับโต๊ะ</p><button class="btn btn-primary btn-full" onclick="closeModalNow();go('tables')">เลือกโต๊ะ</button></div>`); return } if (!isRestaurantOpen(state.currentRestaurant)) { toast('ร้านนี้ปิดอยู่ ยังสั่งอาหารไม่ได้'); return } openModal(`<div class="modal-head"><h2>${m.name}</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="row" style="align-items:flex-start;margin:13px 0"><div><div style="font-size:52px">${m.icon}</div><div class="muted small">${m.desc}</div></div><b class="price">${money(m.price)}</b></div><div class="divider"></div><label class="small bold">จำนวน</label><div class="qty" style="margin:8px 0 14px"><button id="modalMinus">−</button><b id="modalQty">1</b><button id="modalPlus">+</button></div><label class="small bold" for="itemNote">หมายเหตุเพิ่มเติม</label><textarea id="itemNote" class="note-box" maxlength="150" placeholder="เช่น ไม่เผ็ด, ไม่ใส่ผัก, หวานน้อย, ไม่ใส่น้ำแข็ง"></textarea><div class="muted tiny" style="margin-top:6px">สูงสุด 150 ตัวอักษร</div><button class="btn btn-primary btn-full" style="margin-top:14px" id="addNoteFood">เพิ่มลงตะกร้า · ${money(m.price)}</button>`); let qty = 1; document.getElementById('modalMinus').onclick = () => { qty = Math.max(1, qty - 1); document.getElementById('modalQty').textContent = qty; document.getElementById('addNoteFood').textContent = `เพิ่มลงตะกร้า · ${money(m.price * qty)}` }; document.getElementById('modalPlus').onclick = () => { qty = Math.min(10, qty + 1); document.getElementById('modalQty').textContent = qty; document.getElementById('addNoteFood').textContent = `เพิ่มลงตะกร้า · ${money(m.price * qty)}` }; document.getElementById('addNoteFood').onclick = () => { const note = document.getElementById('itemNote').value.trim(); addToCart(m, qty, note); closeModalNow() } }
+            function addToCart(m, qty, note) { const key = m.id + '|' + note; const found = state.cart.find(x => x.key === key); if (found) found.qty += qty; else state.cart.push({ key, id: m.id, name: m.name, price: m.price, icon: m.icon, note, qty, restaurantId: state.currentRestaurant.id, restaurant: state.currentRestaurant.name }); updateCartBadge(); toast(`${m.name} เพิ่มลงตะกร้าแล้ว`) }
+
+            /* ========================= CART / ORDER ========================= */
+            function openCart() { go('cart') }
+            function renderCart() { const banner = document.getElementById('cartTableBanner'); banner.innerHTML = state.session ? `<div class="info-banner card"><div class="info-icon">🪑</div><div><b>โต๊ะ ${state.session.tableId}</b><div class="muted small">Order ทั้งหมดจะถูกผูกกับโต๊ะนี้</div></div></div>` : `<div class="info-banner card" style="background:#fffaf0"><div class="info-icon">🔒</div><div style="flex:1"><b>ยังไม่มีโต๊ะ</b><div class="muted small">ตะกร้าจะแสดงรายการได้ แต่ยังยืนยัน Order ไม่ได้</div></div><button class="btn btn-primary" onclick="go('tables')">เลือกโต๊ะ</button></div>`; const el = document.getElementById('cartContent'); if (!state.cart.length) { el.innerHTML = `<div class="card empty" style="margin-top:14px"><div class="empty-icon">🛒</div><h3>ยังไม่มีรายการอาหาร</h3><p class="muted">เลือกร้านและเพิ่มเมนูที่ต้องการ</p><button class="btn btn-primary" onclick="go('restaurants')">ค้นหาร้าน</button></div>`; return } const groups = {}; state.cart.forEach(x => (groups[x.restaurant] ??= []).push(x)); const total = state.cart.reduce((s, x) => s + x.price * x.qty, 0); el.innerHTML = Object.entries(groups).map(([restaurant, items]) => `<div class="card" style="padding:16px;margin-top:14px"><div class="section-title"><h3>${restaurant}</h3><span class="status processing">${items.length} รายการ</span></div>${items.map(x => `<div style="padding:14px 0;border-top:1px solid var(--line)"><div class="row"><div><b>${x.icon} ${x.name}</b><div class="muted small">${x.note ? `📝 ${x.note}` : 'ไม่มีหมายเหตุ'}</div></div><b>${money(x.price * x.qty)}</b></div><div class="row" style="margin-top:8px"><div class="qty"><button onclick="changeCartQty('${escapeAttr(x.key)}',-1)">−</button><b>${x.qty}</b><button onclick="changeCartQty('${escapeAttr(x.key)}',1)">+</button></div><button class="btn btn-danger" onclick="removeCart('${escapeAttr(x.key)}')">ลบ</button></div></div>`).join('')}</div>`).join('') + `<div class="card" style="padding:18px;margin-top:14px"><div class="row"><span>Subtotal</span><b>${money(total)}</b></div><div class="row" style="margin-top:8px;font-size:21px"><b>Total</b><b>${money(total)}</b></div><button class="btn btn-primary btn-full" style="margin-top:15px" onclick="confirmOrder()">ยืนยันการสั่งอาหาร</button></div>` }
+            function escapeAttr(s) { return encodeURIComponent(s) }
+            function decodeAttr(s) { return decodeURIComponent(s) }
+            function changeCartQty(key, d) { key = decodeAttr(key); const x = state.cart.find(i => i.key === key); if (!x) return; x.qty += d; if (x.qty <= 0) state.cart = state.cart.filter(i => i.key !== key); updateCartBadge(); renderCart() }
+            function removeCart(key) { key = decodeAttr(key); state.cart = state.cart.filter(i => i.key !== key); updateCartBadge(); renderCart(); toast('ลบรายการแล้ว') }
+            function confirmTableOrder() { if (!state.session) { openModal(`<div class="modal-head"><h2>กรุณาเลือกโต๊ะก่อน</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="empty"><div class="empty-icon">🪑</div><p class="muted">Order ต้องระบุโต๊ะเพื่อให้ร้านและ Counter ติดตามได้</p><button class="btn btn-primary btn-full" onclick="closeModalNow();go('tables')">เลือกโต๊ะ</button></div>`); return } if (!state.cart.length) return; const groups = {}; state.cart.forEach(x => (groups[x.restaurantId] ??= []).push(x)); const preview = Object.entries(groups).map(([rid, items]) => { const r = restaurants.find(x => x.id === rid); const total = items.reduce((s, x) => s + x.price * x.qty, 0); return `<div class="card" style="padding:12px;margin-top:8px"><b>${r.name}</b>${items.map(x => `<div class="order-line" style="margin-top:6px"><span>${x.name} × ${x.qty}${x.note ? ` · 📝 ${x.note}` : ''}</span><b>${money(x.price * x.qty)}</b></div>`).join('')}<div class="row" style="margin-top:8px"><span>Total ร้าน</span><b>${money(total)}</b></div></div>` }).join(''); openModal(`<div class="modal-head"><h2>ยืนยันการสั่งอาหาร</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">โต๊ะ ${state.session.tableId} · ${currentMemberCount()} คน</p>${preview}<div class="inline-actions" style="margin-top:14px"><button class="btn btn-secondary" onclick="closeModalNow()">กลับไปแก้ไข</button><button class="btn btn-primary" onclick="submitOrders()">ยืนยัน Order</button></div>`) }
+            function submitOrders() { const groups = {}; state.cart.forEach(x => (groups[x.restaurantId] ??= []).push(x)); Object.entries(groups).forEach(([rid, items]) => { const r = restaurants.find(x => x.id === rid); if (!isRestaurantOpen(r)) return; state.orders.push({ id: 'A' + Math.floor(100 + Math.random() * 899), userId: state.user.id, tableId: state.session.tableId, restaurantId: rid, restaurant: r.name, items: items.map(x => ({ ...x })), status: 'new', createdAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) }) }); state.cart = []; updateCartBadge(); closeModalNow(); toast('ส่ง Order ให้ร้านแล้ว'); setTimeout(() => go('tracking'), 300) }
+            function openTakeawayFoodModal(menuId) { const m = state.currentRestaurant.menu.find(x => x.id === menuId); if (!isTakeaway()) return openFoodModal(menuId); if (!isRestaurantOpen(state.currentRestaurant)) { toast('ร้านนี้ปิดอยู่ ยังสั่งอาหารไม่ได้'); return } openModal(`<div class="modal-head"><h2>${m.name}</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">สั่งกลับบ้าน · รับอาหารที่หน้าร้าน</p><div class="qty" style="margin:12px 0"><button id="takeawayMinus">−</button><b id="takeawayQty">1</b><button id="takeawayPlus">+</button></div><textarea id="takeawayNote" class="note-box" maxlength="150" placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)"></textarea><button class="btn btn-primary btn-full" style="margin-top:14px" id="addTakeawayFood">เพิ่มลงตะกร้า · ${money(m.price)}</button>`); let qty = 1; document.getElementById('takeawayMinus').onclick = () => { qty = Math.max(1, qty - 1); document.getElementById('takeawayQty').textContent = qty; document.getElementById('addTakeawayFood').textContent = `เพิ่มลงตะกร้า · ${money(m.price * qty)}` }; document.getElementById('takeawayPlus').onclick = () => { qty = Math.min(10, qty + 1); document.getElementById('takeawayQty').textContent = qty; document.getElementById('addTakeawayFood').textContent = `เพิ่มลงตะกร้า · ${money(m.price * qty)}` }; document.getElementById('addTakeawayFood').onclick = () => { addToCart(m, qty, document.getElementById('takeawayNote').value.trim()); closeModalNow() } }
+            const originalOpenFoodModal = openFoodModal;
+            openFoodModal = function (menuId) { return isTakeaway() ? openTakeawayFoodModal(menuId) : originalOpenFoodModal(menuId) };
+            function submitTakeawayOrders() { const tableId = state.session?.tableId || 'กลับบ้าน'; const takeawayWithTable = tableId !== 'กลับบ้าน'; const groups = {}; state.cart.forEach(x => (groups[x.restaurantId] ??= []).push(x)); Object.entries(groups).forEach(([rid, items]) => { const r = restaurants.find(x => x.id === rid); if (!isRestaurantOpen(r)) return; state.orders.push({ id: 'A' + Math.floor(100 + Math.random() * 899), userId: state.user.id, tableId, takeawayWithTable, restaurantId: rid, restaurant: r.name, items: items.map(x => ({ ...x })), status: 'new', createdAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) }) }); state.cart = []; updateCartBadge(); closeModalNow(); toast(takeawayWithTable ? `ส่ง Order แล้ว · รอรับอาหารที่โต๊ะ ${tableId}` : 'ส่ง Order กลับบ้านให้ร้านแล้ว'); setTimeout(() => go('tracking'), 300) }
+            function openTakeawayOrderConfirm() { if (!state.cart.length) return; const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0); openModal(`<div class="modal-head"><h2>ชำระเงินออนไลน์</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="info-banner" style="margin:14px 0"><div class="info-icon">🥡</div><div><b>สั่งกลับบ้าน</b><div class="muted small">รับอาหารที่หน้าร้าน · ยอดรวม ${money(total)}</div></div></div><label class="small bold" for="takeawayPayment">ช่องทางชำระเงิน</label><select id="takeawayPayment" class="search" style="width:100%;margin-top:8px"><option>พร้อมเพย์ / QR Payment</option><option>บัตรเครดิตหรือเดบิต</option><option>Mobile Banking</option></select><button class="btn btn-primary btn-full" style="margin-top:14px" onclick="payTakeawayOrder()">ชำระเงิน ${money(total)}</button>`) }
+            const originalTakeawayCheckout = openTakeawayOrderConfirm;
+            openTakeawayOrderConfirm = function () { originalTakeawayCheckout(); const qrRestaurants = [...new Set(state.cart.map(item => item.restaurantId))].map(id => restaurants.find(r => r.id === id)).filter(r => r?.paymentQr); if (!qrRestaurants.length) return; const payment = document.getElementById('takeawayPayment'); if (!payment) return; const box = document.createElement('div'); box.className = 'info-banner'; box.style.cssText = 'margin:14px 0;display:block;text-align:center'; box.innerHTML = `<b>สแกน QR เพื่อชำระเงิน</b>${qrRestaurants.map(r => `<div style="margin-top:10px"><div class="muted small">${r.name}</div><img src="${r.paymentQr}" alt="QR ${r.name}" style="width:180px;height:180px;object-fit:contain"></div>`).join('')}`; payment.parentNode.insertBefore(box, payment)
+            }
+            function payTakeawayOrder() { if (!state.cart.length) { closeModalNow(); return } openModal(`<div class="empty"><div class="success-icon">✓</div><h2>ชำระเงินสำเร็จ</h2><p class="muted">กำลังส่ง Order กลับบ้านให้ร้าน</p></div>`); setTimeout(submitTakeawayOrders, 700) }
+            function confirmOrder() { return isTakeaway() ? openTakeawayOrderConfirm() : confirmTableOrder() }
+            const tableRenderCart = renderCart;
+            renderCart = function () { tableRenderCart(); if (isTakeaway()) document.getElementById('cartTableBanner').innerHTML = state.session ? `<div class="info-banner card"><div class="info-icon">🪑</div><div><b>สั่งกลับบ้าน · รออาหารที่โต๊ะ ${state.session.tableId}</b><div class="muted small">เมื่อรับอาหารแล้ว ระบบจะปลดล็อคโต๊ะให้อัตโนมัติ</div></div></div>` : '<div class="info-banner card"><div class="info-icon">🥡</div><div><b>สั่งกลับบ้าน</b><div class="muted small">ไม่ต้องจองโต๊ะ · รับอาหารที่หน้าร้าน</div></div><button class="btn btn-secondary" onclick="chooseTakeawayTable()">เลือกโต๊ะรอ</button></div>' }
+
+            /* ========================= TRACKING ========================= */
+            function renderTracking() { const el = document.getElementById('trackingContent'); if (!state.orders.length) { el.innerHTML = `<div class="card empty"><div class="empty-icon">📋</div><h3>ยังไม่มี Order</h3><button class="btn btn-primary" onclick="go('restaurants')">ค้นหาร้าน</button></div>`; return } el.innerHTML = state.orders.slice().reverse().map(o => { const idx = ['new', 'preparing', 'ready', 'done'].indexOf(o.status); const total = o.items.reduce((s, x) => s + x.price * x.qty, 0); const steps = [['new', 'รับคำสั่งซื้อ'], ['preparing', 'กำลังเตรียมอาหาร'], ['ready', 'อาหารพร้อมรับ'], ['done', 'รับอาหารแล้ว']]; return `<div class="card order-card" style="margin-bottom:14px"><div class="row"><div><b>Order #${o.id}</b><div class="muted small">${o.restaurant} · โต๊ะ ${o.tableId} · ${o.createdAt}</div></div><span class="status ${orderStatusClass(o.status)}">${orderStatusLabel(o.status)}</span></div><div class="order-lines">${o.items.map(x => `<div class="order-line"><span>${x.icon} ${x.name} × ${x.qty}${x.note ? `<span class="muted"> · 📝 ${x.note}</span>` : ''}</span><b>${money(x.price * x.qty)}</b></div>`).join('')}</div><div class="row" style="margin-bottom:15px"><span class="muted">ยอดรวม</span><b>${money(total)}</b></div><div class="timeline">${steps.map((s, i) => `<div class="step ${i <= idx ? 'done' : ''} ${i === idx ? 'current' : ''}"><div class="step-circle">${i <= idx ? '✓' : i + 1}</div><div><b>${s[1]}</b>${i === idx ? '<div class="muted tiny">สถานะปัจจุบัน</div>' : ''}</div></div>`).join('')}</div>${o.status === 'ready' ? `<div class="info-banner" style="margin-top:15px;background:var(--green-soft)"><div class="info-icon">🟢</div><div><b>อาหารพร้อมรับแล้ว!</b><div class="muted small">กรุณาไปรับอาหารที่หน้าร้าน</div></div></div>` : ''}${reviewAction(o)}</div>` }).join('') }
+
+            function readImageFile(file, done) { if (!file) return; const reader = new FileReader(); reader.onload = () => done(reader.result); reader.readAsDataURL(file) }
+            function saveStaffQr(input) { const restaurant = getStaffRestaurant(); readImageFile(input.files[0], image => { restaurant.paymentQr = image; renderStaff(); toast('บันทึก QR รับชำระเงินแล้ว') }) }
+            function saveRestaurantImage(input) { const restaurant = getStaffRestaurant(); readImageFile(input.files[0], image => { restaurant.image = image; renderStaff(); renderRestaurants(); toast('บันทึกรูปร้านแล้ว') }) }
+            function addStaffMenu() { const restaurant = getStaffRestaurant(); const name = document.getElementById('staffMenuName').value.trim(); const price = Number(document.getElementById('staffMenuPrice').value); const category = document.getElementById('staffMenuCategory').value.trim() || 'เมนูแนะนำ'; if (!name || !price || price < 1) { toast('กรุณากรอกชื่อเมนูและราคาที่ถูกต้อง'); return } restaurant.menu.push({ id: restaurant.id + '-' + Date.now(), name, desc: 'เมนูใหม่จากร้าน', price, icon: '🍽️', cat: category }); if (!restaurant.categories.includes(category)) restaurant.categories.push(category); renderStaff(); renderRestaurants(); toast('เพิ่มเมนูเรียบร้อยแล้ว') }
+            function removeStaffMenu(id) { const restaurant = getStaffRestaurant(); restaurant.menu = restaurant.menu.filter(item => item.id !== id); renderStaff(); renderRestaurants(); toast('ลบเมนูแล้ว') }
+            function renderStaffStoreSettings() { const restaurant = getStaffRestaurant(); const box = document.getElementById('staffStoreSettings'); if (!box) return; box.innerHTML = `<div class="section-title"><div><h2>จัดการร้านและเมนู</h2><div class="muted small">ข้อมูลนี้จะแสดงในหน้าลูกค้าและใช้กับคำสั่งซื้อกลับบ้าน</div></div><span class="status pending">ID: ${restaurant.id}</span></div><div class="grid-2"><label class="small bold">QR Code ชำระเงิน<input type="file" accept="image/*" onchange="saveStaffQr(this)" style="display:block;margin-top:8px"></label><div>${restaurant.paymentQr ? `<img src="${restaurant.paymentQr}" alt="QR ชำระเงิน" style="width:150px;height:150px;object-fit:contain;border:1px solid var(--line);border-radius:12px">` : '<div class="muted small">ยังไม่ได้อัปโหลด QR</div>'}</div></div><label class="small bold" style="display:block;margin-top:14px">รูปภาพร้าน<input type="file" accept="image/*" onchange="saveRestaurantImage(this)" style="display:block;margin-top:8px"></label><div class="divider"></div><h3>เพิ่มเมนูอาหาร</h3><div class="grid-3"><input id="staffMenuName" class="search" placeholder="ชื่อเมนู"><input id="staffMenuPrice" class="search" type="number" min="1" placeholder="ราคา (บาท)"><input id="staffMenuCategory" class="search" placeholder="หมวดหมู่"></div><button class="btn btn-primary" style="margin-top:10px" onclick="addStaffMenu()">+ เพิ่มเมนู</button><div class="divider"></div>${restaurant.menu.map(item => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${item.icon} <b>${item.name}</b><span class="muted small"> · ${item.cat}</span></span><span><b>${money(item.price)}</b> <button class="btn btn-danger" style="min-height:32px;padding:0 10px" onclick="removeStaffMenu('${item.id}')">ลบ</button></span></div>`).join('')}</div>` }
+
+            /* ========================= STAFF ========================= */
+            function renderStaff() { const restaurant = getStaffRestaurant(); const open = isRestaurantOpen(restaurant); const mine = state.orders.filter(o => o.restaurantId === restaurant.id); document.getElementById('staffRestaurantName').textContent = restaurant.name; document.getElementById('staffRestaurantType').textContent = restaurant.type; const status = document.getElementById('staffRestaurantStatus'); status.className = `status ${open ? 'available' : 'occupied'}`; status.textContent = open ? '● เปิดอยู่' : '● ปิดอยู่'; let controls = document.getElementById('staffStoreControls'); if (!controls) { controls = document.createElement('div'); controls.id = 'staffStoreControls'; controls.className = 'inline-actions'; controls.style.marginTop = '12px'; controls.innerHTML = '<button id="staffToggleOpen" class="btn btn-primary"></button><button id="staffResetSchedule" class="btn btn-secondary">ใช้เวลาปกติ</button><span id="staffScheduleMode" class="muted small"></span>'; status.closest('.card').appendChild(controls); document.getElementById('staffToggleOpen').onclick = toggleRestaurantOpen; document.getElementById('staffResetSchedule').onclick = useRestaurantSchedule } document.getElementById('staffToggleOpen').textContent = open ? 'ปิดร้าน' : 'เปิดร้าน'; document.getElementById('staffScheduleMode').textContent = typeof restaurant.manualOpen === 'boolean' ? 'เปิด-ปิดด้วยเจ้าของร้าน' : 'เปิด-ปิดอัตโนมัติตามเวลา'; document.getElementById('staffResetSchedule').style.display = typeof restaurant.manualOpen === 'boolean' ? 'inline-flex' : 'none'; const counts = { new: 0, preparing: 0, ready: 0, done: 0 }; mine.forEach(o => counts[o.status]++); document.getElementById('staffNew').textContent = counts.new; document.getElementById('staffPrep').textContent = counts.preparing; document.getElementById('staffReady').textContent = counts.ready; document.getElementById('staffDone').textContent = counts.done; const filters = ['ทั้งหมด', 'ใหม่', 'กำลังเตรียม', 'พร้อมรับ', 'เสร็จแล้ว']; document.getElementById('staffTabs').innerHTML = filters.map(f => `<button class="tab ${state.staffFilter === f ? 'active' : ''}" onclick="state.staffFilter='${f}';renderStaff()">${f}</button>`).join(''); const map = { 'ใหม่': 'new', 'กำลังเตรียม': 'preparing', 'พร้อมรับ': 'ready', 'เสร็จแล้ว': 'done' }; const list = mine.filter(o => state.staffFilter === 'ทั้งหมด' || o.status === map[state.staffFilter]); document.getElementById('staffOrders').innerHTML = list.length ? list.map(staffOrderCard).join('') : `<div class="card empty"><div class="empty-icon">📋</div><h3>ไม่มี Order</h3><p class="muted">ยังไม่มีคำสั่งซื้อในสถานะนี้</p></div>` }
+            function staffOrderCard(o) { const total = o.items.reduce((s, x) => s + x.price * x.qty, 0); let action = ''; if (o.status === 'new') action = `<button class="btn btn-primary" onclick="updateStaffOrder('${o.id}','preparing')">รับออเดอร์</button>`; else if (o.status === 'preparing') action = `<button class="btn btn-primary" onclick="updateStaffOrder('${o.id}','ready')">อาหารพร้อมรับ</button>`; else if (o.status === 'ready') action = `<button class="btn btn-secondary" onclick="updateStaffOrder('${o.id}','done')">เสร็จสิ้นออเดอร์</button>`; return `<div class="card order-card" style="margin-bottom:12px"><div class="row"><div><b>Order #${o.id}</b><div class="muted small">โต๊ะ ${o.tableId} · ${o.createdAt}</div></div><span class="status ${orderStatusClass(o.status)}">${orderStatusLabel(o.status)}</span></div><div class="order-lines">${o.items.map(x => `<div class="order-line"><span>${x.name} × ${x.qty}${x.note ? ` · 📝 ${x.note}` : ''}</span><b>${money(x.price * x.qty)}</b></div>`).join('')}</div><div class="row"><b>${money(total)}</b>${action}</div></div>` }
+            function updateStaffOrder(id, status) { const restaurant = getStaffRestaurant(); const o = state.orders.find(x => x.id === id && x.restaurantId === restaurant.id); if (!o) { toast('ไม่พบ Order ของร้านนี้'); return } o.status = status; if (status === 'done' && isTakeawayTableOrder(o)) releaseTakeawayTableIfComplete(o.tableId); toast(status === 'ready' ? 'อาหารพร้อมรับ · แจ้งลูกค้าแล้ว' : 'อัปเดตสถานะ Order แล้ว'); renderStaff(); renderTracking() }
+
+            /* ========================= COUNTER ========================= */
+            function setCounterFloor(f) { state.counterFloor = f; document.getElementById('counterFloor1').classList.toggle('active', f === 1); document.getElementById('counterFloor2').classList.toggle('active', f === 2); renderCounterMap() }
+            function copyRestaurantId(id) { if (navigator.clipboard) navigator.clipboard.writeText(id); toast(`คัดลอก Restaurant ID: ${id}`) }
+            function openAddRestaurantModal() { openModal(`<div class="modal-head"><h2>เพิ่มร้านค้าใหม่</h2><button class="close" onclick="closeModalNow()">×</button></div><label class="small bold">ชื่อร้าน<input id="newRestaurantName" class="search" style="width:100%;margin-top:8px" placeholder="เช่น ร้านข้าวแกง"></label><label class="small bold" style="display:block;margin-top:12px">ประเภท<select id="newRestaurantType" class="search" style="width:100%;margin-top:8px"><option>อาหาร</option><option>เครื่องดื่ม</option><option>ของหวาน</option><option>อื่นๆ</option></select></label><div class="grid-2" style="margin-top:12px"><label class="small bold">เวลาเปิด<input id="newRestaurantOpen" class="search" type="time" value="08:00" style="width:100%;margin-top:8px"></label><label class="small bold">เวลาปิด<input id="newRestaurantClose" class="search" type="time" value="18:00" style="width:100%;margin-top:8px"></label></div><label class="small bold" style="display:block;margin-top:12px">รูปภาพร้าน<input id="newRestaurantImage" type="file" accept="image/*" style="display:block;margin-top:8px"></label><button class="btn btn-primary btn-full" style="margin-top:16px" onclick="createRestaurant()">บันทึกร้านค้า</button>`) }
+            function createRestaurant() { const name = document.getElementById('newRestaurantName').value.trim(); const type = document.getElementById('newRestaurantType').value; const open = document.getElementById('newRestaurantOpen').value; const close = document.getElementById('newRestaurantClose').value; const file = document.getElementById('newRestaurantImage').files[0]; if (!name || !open || !close) { toast('กรุณากรอกข้อมูลร้านให้ครบ'); return } const id = name.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString().slice(-4); const restaurant = { id, name, type, icon: type === 'เครื่องดื่ม' ? '🥤' : type === 'ของหวาน' ? '🍰' : '🍛', rating: 'ใหม่', open: true, manualOpen: true, hours: `${open}–${close} น.`, desc: 'ร้านค้าที่เข้าร่วมแคนทีน', categories: ['ทั้งหมด', 'เมนูแนะนำ'], menu: [], paymentQr: null, image: null }; const finish = () => { restaurants.push(restaurant); closeModalNow(); toast(`เพิ่มร้าน ${name} แล้ว`); renderCounter(); renderRestaurants() }; if (file) readImageFile(file, image => { restaurant.image = image; finish() }); else finish() }
+            function renderCounterRestaurantDirectory() { const box = document.getElementById('counterRestaurantDirectory'); box.innerHTML = `<div class="section-title"><div><h2>ร้านค้าและ Restaurant ID</h2><div class="muted small">ใช้ Restaurant ID สำหรับเข้าสู่ระบบ Staff</div></div><span class="status pending">${restaurants.length} ร้าน</span></div><div class="restaurant-directory-list">${restaurants.map(restaurant => `<div class="restaurant-id-row"><div class="row" style="justify-content:flex-start;min-width:0"><span style="font-size:28px">${restaurant.icon}</span><div><b>${restaurant.name}</b><div class="muted small">${restaurant.type} · ${restaurant.hours}</div></div></div><div class="row" style="justify-content:flex-end"><span class="restaurant-id-code">${restaurant.id}</span><button class="copy-id-btn" onclick="copyRestaurantId('${restaurant.id}')">คัดลอก</button></div></div>`).join('')}</div>` }
+            function renderCounter() { const counts = { total: tables.length, available: tables.filter(t => t.status === 'available').length, occupied: tables.filter(t => t.status === 'occupied').length, pending: tables.filter(t => t.status === 'pending').length }; document.getElementById('counterTotal').textContent = counts.total; document.getElementById('counterAvailable').textContent = counts.available; document.getElementById('counterOccupied').textContent = counts.occupied; document.getElementById('counterPending').textContent = counts.pending; renderCounterRestaurantDirectory(); renderCounterRequests(); renderCounterMap() }
+            function renderCounterRequests() { const box = document.getElementById('counterRequests'); if (!state.changeRequests.length) { box.innerHTML = ''; return } box.innerHTML = `<div class="section-title"><h2>คำขอจากลูกค้า</h2><span class="muted small">${state.changeRequests.length} รายการ</span></div>` + state.changeRequests.map(r => `<div class="request-card" style="margin-bottom:10px"><div class="row"><div><b>${r.type === 'change' ? 'ขอเปลี่ยนโต๊ะ' : 'ขอยกเลิกโต๊ะ'}</b><div class="muted small">โต๊ะ ${r.oldTable}</div></div><span class="status pending">รอดำเนินการ</span></div><div class="inline-actions" style="margin-top:10px"><button class="btn btn-secondary" onclick="resolveRequest('${r.id}','reject')">ปฏิเสธ</button><button class="btn btn-primary" onclick="resolveRequest('${r.id}','approve')">อนุมัติ</button></div></div>`).join('') }
+            function resolveRequest(id, action) { const r = state.changeRequests.find(x => x.id === id); if (!r) return; if (action === 'reject') { state.changeRequests = state.changeRequests.filter(x => x.id !== id); toast('ปฏิเสธคำขอแล้ว'); renderCounter(); return } if (r.type === 'cancel') { const t = getTable(r.oldTable); if (t && t.status === 'occupied') t.status = 'available'; if (state.session && state.session.tableId === r.oldTable) state.session = null; state.changeRequests = state.changeRequests.filter(x => x.id !== id); toast('อนุมัติยกเลิกโต๊ะแล้ว'); renderCounter(); renderHome(); return } state.changeRequests = state.changeRequests.filter(x => x.id !== id); toast('อนุมัติคำขอเปลี่ยนโต๊ะ'); renderCounter() }
+            function renderCounterMap() { const floorTables = tables.filter(t => t.floor === state.counterFloor); const map = document.getElementById('counterMap'); map.innerHTML = `<div class="map-label" style="top:14px;left:15px">Counter View · ชั้น ${state.counterFloor}</div><div class="map-zone" style="left:5%;top:16%;width:46%;height:30%"><div class="zone-title">ZONE ${state.counterFloor === 1 ? 'A' : 'D'}</div></div><div class="map-zone" style="left:54%;top:16%;width:41%;height:30%"><div class="zone-title">ZONE ${state.counterFloor === 1 ? 'B' : 'E'}</div></div><div class="map-zone" style="left:15%;top:50%;width:70%;height:34%"><div class="zone-title">ZONE ${state.counterFloor === 1 ? 'C' : 'F'}</div></div><div class="facility map-entrance">🚪 ทางเข้าหลัก</div><div class="facility map-stairs">🪜 บันได</div><div class="facility map-lift">🛗 ลิฟต์</div>`; floorTables.forEach(t => { const el = document.createElement('button'); el.className = `map-table ${t.status} clickable`; el.style.left = t.x + '%'; el.style.top = t.y + '%'; el.textContent = t.id; el.onclick = () => openCounterTable(t.id); map.appendChild(el) }) }
+            function openCounterTable(id) { const t = getTable(id); const os = state.orders.filter(o => o.tableId === id); const total = os.reduce((s, o) => s + o.items.reduce((a, x) => a + x.price * x.qty, 0), 0); const members = state.session && state.session.tableId === id ? sessionMembersHtml() : `<div class="muted small">สมาชิกจาก Session จำลอง</div>`; openModal(`<div class="modal-head"><h2>โต๊ะ ${id}</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="info-banner" style="margin:14px 0"><div class="info-icon">📍</div><div><b>ชั้น ${t.floor} · Zone ${t.zone}</b><div class="muted small">${t.capacity} ที่นั่ง · ${tableLabel(t.status)}</div></div></div><div class="card" style="padding:15px"><b>สมาชิก</b><div style="margin-top:6px">${members}</div><div class="divider"></div><b>Orders</b>${os.length ? os.map(o => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>#${o.id} · ${o.restaurant}</span><b>${money(o.items.reduce((a, x) => a + x.price * x.qty, 0))}</b></div>`).join('') : `<div class="muted small" style="padding-top:8px">ยังไม่มี Order</div>`}<div class="row" style="margin-top:10px;font-size:20px"><b>Total</b><b>${money(total)}</b></div></div>${t.status !== 'available' ? `<button class="btn btn-primary btn-full" style="margin-top:14px" onclick="openPayment('${id}',${total})">ชำระเงิน / ปลดโต๊ะ</button>` : ''}`) }
+            function openPayment(id, total) { openModal(`<div class="modal-head"><h2>ชำระเงิน · โต๊ะ ${id}</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="payment-box card" style="margin-top:15px"><div class="muted small">ยอดรวมโต๊ะ</div><div style="font-size:34px;font-weight:800;margin:4px 0 17px">${money(total)}</div><div class="grid-2 compact-two"><button class="btn btn-secondary" onclick="mockSplit('${id}')">จ่ายแยก</button><button class="btn btn-primary" onclick="releaseTable('${id}')">จ่ายรวม</button></div></div>`) }
+            function mockSplit(id) { const os = state.orders.filter(o => o.tableId === id); openModal(`<div class="modal-head"><h2>จ่ายแยก · โต๊ะ ${id}</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted small">Prototype: แยกยอดตาม Order</p><div class="card" style="padding:14px;margin:14px 0">${os.length ? os.map((o, i) => `<div class="row" style="padding:9px 0;border-top:${i ? '1px solid var(--line)' : '0'}"><span>👤 User ${String(i + 1).padStart(2, '0')} · ${o.restaurant}</span><b>${money(o.items.reduce((a, x) => a + x.price * x.qty, 0))}</b></div>`).join('') : `<div class="muted small">ยังไม่มี Order</div>`}</div><button class="btn btn-primary btn-full" onclick="releaseTable('${id}')">ยืนยันชำระเงินครบแล้ว</button>`) }
+            function releaseTable(id) { const t = getTable(id); if (!t) return; state.orders.filter(o => o.tableId === id).forEach(o => o.status = 'done'); t.status = 'available'; if (state.session && state.session.tableId === id) endSession({ clearCart: true }); closeModalNow(); toast(`ชำระเงินสำเร็จ · โต๊ะ ${id} กลับเป็นว่าง`); renderAll() }
+
+            /* ========================= ROLE SWITCHER ========================= */
+            function openRoleMenu() { openModal(`<div class="modal-head"><h2>เข้าสู่ระบบ</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">เลือกบทบาทสำหรับ Demo</p><button class="btn btn-secondary btn-full" style="margin:5px 0" onclick="switchRole('customer')">👤 Customer</button><button class="btn btn-secondary btn-full" style="margin:5px 0" onclick="openStaffLoginModal()">🍽️ Restaurants</button><button class="btn btn-secondary btn-full" style="margin:5px 0" onclick="switchRole('counter')">🧑‍💼 Counter / Administrator</button>`) }
+            function openStaffLoginModal() { openModal(`<div class="modal-head"><h2>เข้าสู่ระบบ Restaurants</h2><button class="close" onclick="closeModalNow()">×</button></div><p class="muted">กรอก Restaurant ID ของร้านตัวเอง</p><label class="small bold" for="staffRestaurantIdInput">Restaurant ID</label><input id="staffRestaurantIdInput" class="search" style="width:100%;margin-top:8px" placeholder="กรอก Restaurant ID" autocomplete="off" /><div id="staffLoginError" class="muted small" style="min-height:20px;margin-top:7px"></div><button class="btn btn-primary btn-full" style="margin-top:8px" onclick="loginStaff()">เข้าสู่หน้า Restaurants</button>`) }
+            function loginStaff() { const id = document.getElementById('staffRestaurantIdInput').value.trim().toLowerCase(); const restaurant = restaurants.find(r => r.id === id); if (!restaurant) { document.getElementById('staffLoginError').textContent = 'ไม่พบ Restaurant ID นี้'; return } switchRole('staff', restaurant.id) }
+            function switchRole(role, restaurantId) { state.role = role; if (role === 'staff' && restaurantId) state.staffRestaurantId = restaurantId; closeModalNow(); if (role === 'customer') go('home'); else if (role === 'staff') go('staff'); else go('counter') }
+
+            /* ========================= EDITABLE CATALOG OVERRIDES ========================= */
+            function restaurantCard(r) { const open = isRestaurantOpen(r); return `<div class="card restaurant"><div class="cover">${r.image ? `<img src="${r.image}" alt="${r.name}">` : r.icon}</div><div class="restaurant-body"><div class="row"><h3>${r.name}</h3><span class="small">⭐ ${restaurantRating(r)}</span></div><div class="muted small">${r.type}</div><div class="muted small">เวลาเปิด-ปิด: ${r.hours}</div><p class="muted small">${r.desc}</p><div class="row"><span class="status ${open ? 'available' : 'occupied'}">${open ? '● เปิดอยู่' : '● ปิดอยู่'}</span><span class="muted tiny">${r.menu.length} เมนู · ${getRestaurantReviews(r.id).length} รีวิว</span></div><button class="btn btn-primary btn-full" style="margin-top:13px" onclick="openRestaurant('${r.id}')">ดูเมนู</button></div></div>` }
+            function foodCard(m) { const open = isRestaurantOpen(state.currentRestaurant); const canOrder = state.session || isTakeaway(); const soldOut = m.soldOut; return `<div class="card food"><div class="food-cover">${m.image ? `<img src="${m.image}" alt="${m.name}">` : m.icon}</div><div class="food-body"><h3>${m.name}</h3><div class="muted small">${m.desc}</div><div class="row" style="margin-top:12px"><span class="price">${money(m.price)}</span><button class="btn ${soldOut ? 'btn-danger' : 'btn-primary'}" ${(!canOrder || !open || soldOut) ? 'disabled' : ''} onclick="openFoodModal('${m.id}')">${soldOut ? 'หมด' : '+ เพิ่ม'}</button></div>${soldOut ? '<div class="muted tiny" style="margin-top:8px">สินค้าหมดชั่วคราว</div>' : ''}${!canOrder ? '<div class="muted tiny" style="margin-top:8px">🪑 เลือกโต๊ะหรือเลือกสั่งกลับบ้านก่อน</div>' : ''}${!open ? '<div class="muted tiny" style="margin-top:8px">🔒 ร้านปิดอยู่</div>' : ''}</div></div>` }
+            function toggleMenuSoldOut(id) { const item = getStaffRestaurant().menu.find(menuItem => menuItem.id === id); if (!item) return; item.soldOut = !item.soldOut; renderStaffStoreSettings(); renderMenu(); toast(item.soldOut ? 'ตั้งเมนูเป็นหมดแล้ว' : 'ตั้งเมนูกลับมาพร้อมขายแล้ว') }
+            function addStaffMenu() { const restaurant = getStaffRestaurant(); const name = document.getElementById('staffMenuName').value.trim(); const price = Number(document.getElementById('staffMenuPrice').value); const category = document.getElementById('staffMenuCategory').value.trim() || 'เมนูแนะนำ'; const file = document.getElementById('staffMenuImage').files[0]; if (!name || !price || price < 1) { toast('กรุณากรอกชื่อเมนูและราคาที่ถูกต้อง'); return } const save = image => { restaurant.menu.push({ id: restaurant.id + '-' + Date.now(), name, desc: 'เมนูใหม่จากร้าน', price, icon: '🍽️', cat: category, image: image || null, soldOut: false }); if (!restaurant.categories.includes(category)) restaurant.categories.push(category); renderStaffStoreSettings(); renderRestaurants(); toast('เพิ่มเมนูเรียบร้อยแล้ว') }; if (file) readImageFile(file, save); else save(null) }
+            function renderStaffStoreSettings() { const restaurant = getStaffRestaurant(); const box = document.getElementById('staffStoreSettings'); if (!box) return; box.innerHTML = `<div class="section-title"><div><h2>จัดการร้านและเมนู</h2><div class="muted small">ข้อมูลนี้จะแสดงในหน้าลูกค้าและใช้กับคำสั่งซื้อกลับบ้าน</div></div><span class="status pending">ID: ${restaurant.id}</span></div><div class="grid-2"><label class="small bold">QR Code ชำระเงิน<input type="file" accept="image/*" onchange="saveStaffQr(this)" style="display:block;margin-top:8px"></label><div>${restaurant.paymentQr ? `<img src="${restaurant.paymentQr}" alt="QR ชำระเงิน" style="width:150px;height:150px;object-fit:contain;border:1px solid var(--line);border-radius:12px">` : '<div class="muted small">ยังไม่ได้อัปโหลด QR</div>'}</div></div><label class="small bold" style="display:block;margin-top:14px">รูปภาพร้าน<input type="file" accept="image/*" onchange="saveRestaurantImage(this)" style="display:block;margin-top:8px"></label><div class="divider"></div><h3>เพิ่มเมนูอาหาร</h3><div class="grid-2"><input id="staffMenuName" class="search" placeholder="ชื่อเมนู"><input id="staffMenuPrice" class="search" type="number" min="1" placeholder="ราคา (บาท)"><input id="staffMenuCategory" class="search" placeholder="หมวดหมู่"><input id="staffMenuImage" type="file" accept="image/*"></div><button class="btn btn-primary" style="margin-top:10px" onclick="addStaffMenu()">+ เพิ่มเมนู</button><div class="divider"></div>${restaurant.menu.map(item => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${item.image ? `<img src="${item.image}" alt="${item.name}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle">` : item.icon} <b>${item.name}</b><span class="muted small"> · ${item.cat}</span></span><span><b>${money(item.price)}</b> <button class="btn ${item.soldOut ? 'btn-primary' : 'btn-secondary'}" style="min-height:32px;padding:0 10px" onclick="toggleMenuSoldOut('${item.id}')">${item.soldOut ? 'มีสินค้า' : 'หมด'}</button> <button class="btn btn-danger" style="min-height:32px;padding:0 10px" onclick="removeStaffMenu('${item.id}')">ลบ</button></span></div>`).join('')}</div>` }
+            function updateRestaurantId(oldId) { const restaurant = restaurants.find(item => item.id === oldId); if (!restaurant) return; const nextId = prompt('กำหนด Restaurant ID ใหม่', restaurant.id); if (nextId === null) return; const cleanId = nextId.trim().toLowerCase(); if (!/^[a-z0-9][a-z0-9-]*$/.test(cleanId) || restaurants.some(item => item !== restaurant && item.id === cleanId)) { toast('Restaurant ID ต้องเป็น a-z, 0-9, - และห้ามซ้ำ'); return } restaurant.id = cleanId; toast('เปลี่ยน Restaurant ID แล้ว'); renderCounter() }
+            function renderCounterRestaurantDirectory() { const box = document.getElementById('counterRestaurantDirectory'); box.innerHTML = `<div class="section-title"><div><h2>ร้านค้าและ Restaurant ID</h2><div class="muted small">ใช้ Restaurant ID สำหรับเข้าสู่ระบบ Staff</div></div><span class="status pending">${restaurants.length} ร้าน</span></div><div class="restaurant-directory-list">${restaurants.map(restaurant => `<div class="restaurant-id-row"><div class="row" style="justify-content:flex-start;min-width:0"><span style="font-size:28px">${restaurant.icon}</span><div><b>${restaurant.name}</b><div class="muted small">${restaurant.type} · ${restaurant.hours}</div></div></div><div class="row" style="justify-content:flex-end"><span class="restaurant-id-code">${restaurant.id}</span><button class="copy-id-btn" onclick="copyRestaurantId('${restaurant.id}')">คัดลอก</button><button class="btn btn-secondary" style="min-height:32px;padding:0 10px" onclick="updateRestaurantId('${restaurant.id}')">แก้ไข ID</button></div></div>`).join('')}</div>` }
+            function openAddRestaurantModal() { openModal(`<div class="modal-head"><h2>เพิ่มร้านค้าใหม่</h2><button class="close" onclick="closeModalNow()">×</button></div><label class="small bold">ชื่อร้าน<input id="newRestaurantName" class="search" style="width:100%;margin-top:8px" placeholder="เช่น ร้านข้าวแกง"></label><label class="small bold" style="display:block;margin-top:12px">Restaurant ID<input id="newRestaurantId" class="search" style="width:100%;margin-top:8px" placeholder="เช่น my-food-shop"></label><label class="small bold" style="display:block;margin-top:12px">ประเภท<select id="newRestaurantType" class="search" style="width:100%;margin-top:8px"><option>อาหาร</option><option>เครื่องดื่ม</option><option>ของหวาน</option><option>อื่นๆ</option></select></label><div class="grid-2" style="margin-top:12px"><label class="small bold">เวลาเปิด<input id="newRestaurantOpen" class="search" type="time" value="08:00" style="width:100%;margin-top:8px"></label><label class="small bold">เวลาปิด<input id="newRestaurantClose" class="search" type="time" value="18:00" style="width:100%;margin-top:8px"></label></div><label class="small bold" style="display:block;margin-top:12px">รูปภาพร้าน<input id="newRestaurantImage" type="file" accept="image/*" style="display:block;margin-top:8px"></label><button class="btn btn-primary btn-full" style="margin-top:16px" onclick="createRestaurant()">บันทึกร้านค้า</button>`) }
+            function createRestaurant() { const name = document.getElementById('newRestaurantName').value.trim(); const requestedId = document.getElementById('newRestaurantId').value.trim().toLowerCase(); const type = document.getElementById('newRestaurantType').value; const open = document.getElementById('newRestaurantOpen').value; const close = document.getElementById('newRestaurantClose').value; const file = document.getElementById('newRestaurantImage').files[0]; if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(requestedId) || restaurants.some(item => item.id === requestedId) || !open || !close) { toast('กรุณากรอกข้อมูลและ Restaurant ID ที่ไม่ซ้ำให้ถูกต้อง'); return } const restaurant = { id: requestedId, name, type, icon: type === 'เครื่องดื่ม' ? '🥤' : type === 'ของหวาน' ? '🍰' : '🍛', rating: 'ใหม่', open: true, manualOpen: true, hours: `${open}–${close} น.`, desc: 'ร้านค้าที่เข้าร่วมแคนทีน', categories: ['ทั้งหมด', 'เมนูแนะนำ'], menu: [], paymentQr: null, image: null }; const finish = () => { restaurants.push(restaurant); closeModalNow(); toast(`เพิ่มร้าน ${name} แล้ว`); renderCounter(); renderRestaurants() }; if (file) readImageFile(file, image => { restaurant.image = image; finish() }); else finish() }
+
+            function saveCounterQr(input, restaurantId) { const restaurant = restaurants.find(item => item.id === restaurantId); if (!restaurant) return; readImageFile(input.files[0], image => { restaurant.paymentQr = image; renderCounter(); toast('บันทึก QR สำหรับชำระเงินหน้าเคาน์เตอร์แล้ว') }) }
+            function deleteRestaurant(id) { const restaurant = restaurants.find(item => item.id === id); if (!restaurant) return; if (!confirm(`ต้องการลบร้าน ${restaurant.name} หรือไม่?`)) return; if (state.currentRestaurant?.id === id) state.currentRestaurant = null; state.cart = state.cart.filter(item => item.restaurantId !== id); state.orders = state.orders.filter(order => order.restaurantId !== id); restaurants.splice(restaurants.indexOf(restaurant), 1); renderCounter(); renderRestaurants(); updateCartBadge(); toast(`ลบร้าน ${restaurant.name} แล้ว`) }
+            renderCounterRestaurantDirectory = function () { const box = document.getElementById('counterRestaurantDirectory'); box.innerHTML = `<div class="section-title"><div><h2>ร้านค้าและ Restaurant ID</h2><div class="muted small">ใช้ Restaurant ID สำหรับเข้าสู่ระบบ Restaurants และรับชำระเงินหน้าเคาน์เตอร์</div></div><span class="status pending">${restaurants.length} ร้าน</span></div><div class="restaurant-directory-list">${restaurants.map(restaurant => `<div class="restaurant-id-row"><div class="row" style="justify-content:flex-start;min-width:0"><span style="font-size:28px">${restaurant.icon}</span><div><b>${restaurant.name}</b><div class="muted small">${restaurant.type} · ${restaurant.hours}</div><div class="muted tiny">${restaurant.paymentQr ? 'มี QR พร้อมใช้งาน' : 'ยังไม่มี QR'}</div></div></div><div class="row" style="justify-content:flex-end"><span class="restaurant-id-code">${restaurant.id}</span><button class="copy-id-btn" onclick="copyRestaurantId('${restaurant.id}')">คัดลอก</button><label class="copy-id-btn" style="cursor:pointer">QR<input type="file" accept="image/*" onchange="saveCounterQr(this,'${restaurant.id}')" style="display:none"></label><button class="btn btn-danger" title="ลบร้านค้า" aria-label="ลบร้านค้า ${restaurant.name}" style="min-height:32px;padding:0 10px" onclick="deleteRestaurant('${restaurant.id}')">🗑</button></div></div>`).join('')}</div>` }
+            renderStaffStoreSettings = function () { const restaurant = getStaffRestaurant(); const box = document.getElementById('staffStoreSettings'); if (!box) return; box.innerHTML = `<div class="section-title"><div><h2>จัดการร้านและเมนู</h2><div class="muted small">ข้อมูลนี้จะแสดงในหน้าลูกค้าและใช้กับคำสั่งซื้อกลับบ้าน</div></div><span class="status pending">ID: ${restaurant.id}</span></div><label class="small bold" style="display:block">รูปภาพร้าน<input type="file" accept="image/*" onchange="saveRestaurantImage(this)" style="display:block;margin-top:8px"></label><div class="divider"></div><h3>เพิ่มเมนูอาหาร</h3><div class="grid-2"><input id="staffMenuName" class="search" placeholder="ชื่อเมนู"><input id="staffMenuPrice" class="search" type="number" min="1" placeholder="ราคา (บาท)"><input id="staffMenuCategory" class="search" placeholder="หมวดหมู่"><label class="small bold">รูปอาหาร<input id="staffMenuImage" type="file" accept="image/*" style="display:block;margin-top:8px"></label></div><button class="btn btn-primary" style="margin-top:10px" onclick="addStaffMenu()">+ เพิ่มเมนู</button><div class="divider"></div>${restaurant.menu.map(item => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${item.image ? `<img src="${item.image}" alt="${item.name}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle">` : item.icon} <b>${item.name}</b><span class="muted small"> · ${item.cat}</span></span><span><b>${money(item.price)}</b> <button class="btn btn-danger" style="min-height:32px;padding:0 10px" onclick="removeStaffMenu('${item.id}')">ลบ</button></span></div>`).join('')}</div>` }
+            openTakeawayOrderConfirm = function () { if (!state.cart.length) return; const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0); const qrRestaurants = [...new Set(state.cart.map(item => item.restaurantId))].map(id => restaurants.find(restaurant => restaurant.id === id)).filter(restaurant => restaurant?.paymentQr); openModal(`<div class="modal-head"><h2>ชำระเงินกลับบ้าน</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="info-banner" style="margin:14px 0"><div class="info-icon">🥡</div><div><b>พร้อมเพย์ / QR Payment</b><div class="muted small">รับอาหารที่หน้าร้าน · ยอดรวม ${money(total)}</div></div></div>${qrRestaurants.length ? qrRestaurants.map(restaurant => `<div class="card" style="padding:12px;margin-top:10px;text-align:center"><b>${restaurant.name}</b><img src="${restaurant.paymentQr}" alt="QR พร้อมเพย์ ${restaurant.name}" style="display:block;width:180px;height:180px;object-fit:contain;margin:8px auto 0"></div>`).join('') : '<p class="muted small">ร้านค้ายังไม่ได้เพิ่ม QR สำหรับชำระเงิน</p>'}<button class="btn btn-primary btn-full" style="margin-top:14px" onclick="payTakeawayOrder()">ยืนยันการชำระเงิน ${money(total)}</button>`) }
+            saveCounterQr = function (input) { readImageFile(input.files[0], image => { state.counterPaymentQr = image; renderCounter(); toast('บันทึก QR ของเคาน์เตอร์แล้ว') }) }
+            renderCounterRestaurantDirectory = function () { const box = document.getElementById('counterRestaurantDirectory'); box.innerHTML = `<div class="section-title"><div><h2>QR Payment เคาน์เตอร์</h2><div class="muted small">QR นี้จะแสดงในหน้าชำระเงินของการสั่งอาหารกลับบ้าน</div></div></div><div class="grid-2"><label class="small bold">อัปโหลด QR ของเคาน์เตอร์<input type="file" accept="image/*" onchange="saveCounterQr(this)" style="display:block;margin-top:8px"></label><div>${state.counterPaymentQr ? `<img src="${state.counterPaymentQr}" alt="QR Payment เคาน์เตอร์" style="width:150px;height:150px;object-fit:contain;border:1px solid var(--line);border-radius:12px">` : '<div class="muted small">ยังไม่ได้อัปโหลด QR ของเคาน์เตอร์</div>'}</div></div><div class="divider"></div><div class="section-title"><div><h2>ร้านค้าและ Restaurant ID</h2><div class="muted small">ใช้ Restaurant ID สำหรับเข้าสู่ระบบ Restaurants</div></div><span class="status pending">${restaurants.length} ร้าน</span></div><div class="restaurant-directory-list">${restaurants.map(restaurant => `<div class="restaurant-id-row"><div class="row" style="justify-content:flex-start;min-width:0"><span style="font-size:28px">${restaurant.icon}</span><div><b>${restaurant.name}</b><div class="muted small">${restaurant.type} · ${restaurant.hours}</div></div></div><div class="row" style="justify-content:flex-end"><span class="restaurant-id-code">${restaurant.id}</span><button class="copy-id-btn" onclick="copyRestaurantId('${restaurant.id}')">คัดลอก</button><button class="btn btn-danger" title="ลบร้านค้า" aria-label="ลบร้านค้า ${restaurant.name}" style="min-height:32px;padding:0 10px" onclick="deleteRestaurant('${restaurant.id}')">🗑</button></div></div>`).join('')}</div>` }
+            renderStaffStoreSettings = function () { const restaurant = getStaffRestaurant(); const box = document.getElementById('staffStoreSettings'); if (!box) return; box.innerHTML = `<div class="section-title"><div><h2>จัดการร้านและเมนู</h2><div class="muted small">ข้อมูลนี้จะแสดงในหน้าลูกค้าและใช้กับคำสั่งซื้อกลับบ้าน</div></div><span class="status pending">ID: ${restaurant.id}</span></div><label class="small bold" style="display:block">รูปภาพร้าน<input type="file" accept="image/*" onchange="saveRestaurantImage(this)" style="display:block;margin-top:8px"></label><div class="divider"></div><h3>เพิ่มเมนูอาหาร</h3><div class="grid-2"><input id="staffMenuName" class="search" placeholder="ชื่อเมนู"><input id="staffMenuPrice" class="search" type="number" min="1" placeholder="ราคา (บาท)"><input id="staffMenuCategory" class="search" placeholder="หมวดหมู่"><label class="small bold">รูปอาหาร<input id="staffMenuImage" type="file" accept="image/*" style="display:block;margin-top:8px"></label></div><button class="btn btn-primary" style="margin-top:10px" onclick="addStaffMenu()">+ เพิ่มเมนู</button><div class="divider"></div><h3>สถานะเมนู</h3><div class="muted small" style="margin-bottom:8px">กดปุ่มเพื่อเปลี่ยนเมนูเป็นหมดหรือพร้อมขาย</div>${restaurant.menu.map(item => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${item.image ? `<img src="${item.image}" alt="${item.name}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle">` : item.icon} <b>${item.name}</b><span class="muted small"> · ${item.cat}</span></span><span><b>${money(item.price)}</b> <button class="btn ${item.soldOut ? 'btn-primary' : 'btn-secondary'}" style="min-height:34px;padding:0 10px" onclick="toggleMenuSoldOut('${item.id}')">${item.soldOut ? 'พร้อมขาย' : 'ตั้งเป็นหมด'}</button></span></div>`).join('')}` }
+            openTakeawayOrderConfirm = function () { if (!state.cart.length) return; const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0); openModal(`<div class="modal-head"><h2>ชำระเงินกลับบ้าน</h2><button class="close" onclick="closeModalNow()">×</button></div><div class="info-banner" style="margin:14px 0"><div class="info-icon">🥡</div><div><b>พร้อมเพย์ / QR Payment</b><div class="muted small">รับอาหารที่หน้าร้าน · ยอดรวม ${money(total)}</div></div></div>${state.counterPaymentQr ? `<div class="card" style="padding:12px;margin-top:10px;text-align:center"><b>QR Payment เคาน์เตอร์</b><img src="${state.counterPaymentQr}" alt="QR Payment เคาน์เตอร์" style="display:block;width:220px;height:220px;object-fit:contain;margin:8px auto 0"></div>` : '<p class="muted small">เคาน์เตอร์ยังไม่ได้เพิ่ม QR Payment</p>'}<button class="btn btn-primary btn-full" style="margin-top:14px" onclick="payTakeawayOrder()">ยืนยันการชำระเงิน ${money(total)}</button>`) }
+            function getRentalSettings() { return state.rentalSettings || (state.rentalSettings = { mode: 'percent', value: 0, resetTime: '08:00', lastReset: new Date().toISOString().slice(0, 10) }) }
+            function moneyValue(value) { return money(Math.max(0, Number(value) || 0)) }
+            function restaurantSales(restaurantId) { const cleared = state.salesClearedOrderIds || []; return state.orders.filter(order => order.restaurantId === restaurantId && !cleared.includes(order.id)).reduce((total, order) => total + order.items.reduce((sum, item) => sum + item.price * item.qty, 0), 0) }
+            function rentalAmount(revenue) { const settings = getRentalSettings(); return settings.mode === 'percent' ? revenue * Math.min(100, Math.max(0, Number(settings.value) || 0)) / 100 : Math.min(revenue, Math.max(0, Number(settings.value) || 0)) }
+            function saveRentalSettings() { const mode = document.getElementById('rentalMode').value; const value = Number(document.getElementById('rentalValue').value); const resetTime = document.getElementById('salesResetTime').value; if (value < 0 || (mode === 'percent' && value > 100) || !resetTime || resetTime < '08:00' || resetTime > '23:59') { toast('กรุณาตรวจสอบค่าเช่าและเวลารีเซ็ต (08:00–23:59)'); return } state.rentalSettings = { ...getRentalSettings(), mode, value, resetTime }; renderCounter(); toast('บันทึกการตั้งค่ารายรับแล้ว') }
+            function resetDailySales() { state.salesClearedOrderIds = state.orders.map(order => order.id); getRentalSettings().lastReset = new Date().toISOString().slice(0, 10); renderCounter(); toast('รีเซ็ตรายการขายของวันนี้แล้ว') }
+            function renderCounterSalesSummary() { const settings = getRentalSettings(); const rows = restaurants.map(restaurant => { const revenue = restaurantSales(restaurant.id); const rent = rentalAmount(revenue); return `<div class="card" style="padding:14px;margin-top:10px"><div class="row"><div><h3 style="margin:0">${restaurant.icon} ${restaurant.name}</h3><div class="muted small">รายการอาหารที่ขายได้วันนี้</div></div><span class="status available">รับสุทธิ ${moneyValue(revenue - rent)}</span></div><div style="margin-top:10px">${restaurant.menu.length ? restaurant.menu.map(item => `<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span>${item.name} ${item.soldOut ? '<span class="status occupied">หมด</span>' : ''}</span><b>${money(item.price)} บาท</b></div>`).join('') : '<div class="muted small">ยังไม่มีเมนู</div>'}</div><div class="row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span>รายรับรวม ${moneyValue(revenue)} · ค่าเช่า ${moneyValue(rent)}</span><b>ร้านได้รับ ${moneyValue(revenue - rent)}</b></div></div>` }).join(''); const total = restaurants.reduce((sum, restaurant) => sum + restaurantSales(restaurant.id), 0); const totalRent = rentalAmount(total); const box = document.getElementById('counterSalesSummary'); if (box) box.innerHTML = `<div class="section-title"><div><h2>ยอดขายและรายรับประจำวัน</h2><div class="muted small">รวมรายการอาหารและราคาของแต่ละร้าน</div></div><span class="status pending">รวมสุทธิ ${moneyValue(total - totalRent)}</span></div><div class="card" style="padding:14px"><div class="row"><span>รายรับรวมทุกร้าน</span><b>${moneyValue(total)}</b></div><div class="row" style="margin-top:8px"><span>ค่าเช่ารวม (${settings.mode === 'percent' ? `${settings.value || 0}%` : 'จำนวนเงิน'})</span><b>${moneyValue(totalRent)}</b></div></div>${rows}` }
+            function renderCounterSalesControls() { const settings = getRentalSettings(); const box = document.getElementById('counterSalesControls'); if (box) box.innerHTML = `<div class="section-title"><div><h2>ตั้งค่ารีเซ็ตและค่าเช่า</h2><div class="muted small">รีเซ็ตรายการขายของวันนั้นได้ตั้งแต่ 08:00–23:59</div></div></div><div class="grid-3"><label class="small bold">รูปแบบค่าเช่า<select id="rentalMode" class="search" style="width:100%;margin-top:8px"><option value="percent" ${settings.mode === 'percent' ? 'selected' : ''}>เปอร์เซ็นต์</option><option value="fixed" ${settings.mode === 'fixed' ? 'selected' : ''}>จำนวนเงินเต็ม</option></select></label><label class="small bold">ค่าเช่า<input id="rentalValue" class="search" type="number" min="0" ${settings.mode === 'percent' ? 'max="100"' : ''} value="${settings.value || 0}" style="width:100%;margin-top:8px"></label><label class="small bold">เวลารีเซ็ต<input id="salesResetTime" class="search" type="time" min="08:00" max="23:59" value="${settings.resetTime}" style="width:100%;margin-top:8px"></label></div><div class="inline-actions" style="margin-top:12px"><button class="btn btn-primary" onclick="saveRentalSettings()">บันทึกการตั้งค่า</button><button class="btn btn-danger" onclick="resetDailySales()">รีเซ็ตรายการวันนี้</button></div>` }
+            function soldItemsForRestaurant(restaurantId) { const items = {}; const cleared = state.salesClearedOrderIds || []; state.orders.filter(order => order.restaurantId === restaurantId && !cleared.includes(order.id)).forEach(order => order.items.forEach(item => { const entry = items[item.id] || (items[item.id] = { name: item.name, price: item.price, qty: 0, total: 0 }); entry.qty += item.qty; entry.total += item.price * item.qty })); return Object.values(items) }
+            const originalRenderCounterSalesSummary = renderCounterSalesSummary;
+            renderCounterSalesSummary = function () { const settings = getRentalSettings(); const rows = restaurants.map(restaurant => { const revenue = restaurantSales(restaurant.id); const rent = rentalAmount(revenue); const soldItems = soldItemsForRestaurant(restaurant.id); return `<div class="card" style="padding:14px;margin-top:10px"><div class="row"><div><h3 style="margin:0">${restaurant.icon} ${restaurant.name}</h3><div class="muted small">รายการอาหารที่ขายได้วันนี้</div></div><span class="status available">รับสุทธิ ${moneyValue(revenue - rent)}</span></div><div style="margin-top:10px">${soldItems.length ? soldItems.map(item => `<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span>${item.name} × ${item.qty}</span><b>${money(item.price)} บาท</b></div>`).join('') : '<div class="muted small">ยังไม่มีรายการขายวันนี้</div>'}</div><div class="row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span>รายรับรวม ${moneyValue(revenue)} · ค่าเช่า ${moneyValue(rent)}</span><b>ร้านได้รับ ${moneyValue(revenue - rent)}</b></div></div>` }).join(''); const total = restaurants.reduce((sum, restaurant) => sum + restaurantSales(restaurant.id), 0); const totalRent = rentalAmount(total); const box = document.getElementById('counterSalesSummary'); if (box) box.innerHTML = `<div class="section-title"><div><h2>ยอดขายและรายรับประจำวัน</h2><div class="muted small">รวมรายการอาหารและราคาของแต่ละร้านที่ขายได้</div></div><span class="status pending">รวมสุทธิ ${moneyValue(total - totalRent)}</span></div><div class="card" style="padding:14px"><div class="row"><span>รายรับรวมทุกร้าน</span><b>${moneyValue(total)}</b></div><div class="row" style="margin-top:8px"><span>ค่าเช่ารวม (${settings.mode === 'percent' ? `${settings.value || 0}%` : 'จำนวนเงิน'})</span><b>${moneyValue(totalRent)}</b></div></div>${rows}` }
+            const originalRenderCounter = renderCounter;
+            renderCounter = function () { originalRenderCounter(); const counter = document.getElementById('counter'); if (!document.getElementById('counterSalesControls')) { const controls = document.createElement('div'); controls.id = 'counterSalesControls'; controls.className = 'card section'; counter.querySelector('.container').insertBefore(controls, document.querySelector('.counter-map')?.parentElement || counter.querySelector('.container').lastElementChild) } if (!document.getElementById('counterSalesSummary')) { const summary = document.createElement('div'); summary.id = 'counterSalesSummary'; summary.className = 'section'; counter.querySelector('.container').insertBefore(summary, document.querySelector('.counter-map')?.parentElement || counter.querySelector('.container').lastElementChild) } renderCounterSalesControls(); renderCounterSalesSummary() }
+            const originalRenderStaffStoreSettings = renderStaffStoreSettings;
+            renderStaffStoreSettings = function () { originalRenderStaffStoreSettings(); const restaurant = getStaffRestaurant(); const box = document.getElementById('staffStoreSettings'); box.querySelectorAll('.menu-delete-action').forEach(button => button.remove()); restaurant.menu.forEach(item => { const row = [...box.querySelectorAll('.row')].find(element => element.textContent.includes(item.name)); if (row && !row.querySelector('.menu-delete-action')) { const button = document.createElement('button'); button.className = 'btn btn-danger menu-delete-action'; button.title = 'ลบรายการอาหาร'; button.textContent = '🗑 ลบ'; button.onclick = () => removeStaffMenu(item.id); row.querySelector('span:last-child')?.appendChild(button) } }) }
+            const renderedMenuSettings = renderStaffStoreSettings;
+            renderStaffStoreSettings = function () { renderedMenuSettings(); document.querySelectorAll('#staffStoreSettings .row').forEach(row => { const actions = row.querySelector('span:last-child'); const soldOutButton = actions?.querySelector('button[onclick*="toggleMenuSoldOut"]'); const deleteButtons = actions ? [...actions.querySelectorAll('button.btn-danger')] : []; if (actions && soldOutButton && deleteButtons.length) { const deleteButton = deleteButtons[deleteButtons.length - 1]; deleteButtons.slice(0, -1).forEach(button => button.remove()); actions.append(soldOutButton, deleteButton) } }) }
+            renderStaffStoreSettings = function () { const restaurant = getStaffRestaurant(); const box = document.getElementById('staffStoreSettings'); if (!box) return; box.innerHTML = `<div class="section-title"><div><h2>จัดการร้านและเมนู</h2><div class="muted small">ข้อมูลนี้จะแสดงในหน้าลูกค้าและใช้กับคำสั่งซื้อกลับบ้าน</div></div><span class="status pending">ID: ${restaurant.id}</span></div><label class="small bold" style="display:block">รูปภาพร้าน<input type="file" accept="image/*" onchange="saveRestaurantImage(this)" style="display:block;margin-top:8px"></label><div class="divider"></div><h3>เพิ่มเมนูอาหาร</h3><div class="grid-2"><input id="staffMenuName" class="search" placeholder="ชื่อเมนู"><input id="staffMenuPrice" class="search" type="number" min="1" placeholder="ราคา (บาท)"><input id="staffMenuCategory" class="search" placeholder="หมวดหมู่"><label class="small bold">รูปอาหาร<input id="staffMenuImage" type="file" accept="image/*" style="display:block;margin-top:8px"></label></div><button class="btn btn-primary" style="margin-top:10px" onclick="addStaffMenu()">+ เพิ่มเมนู</button><div class="divider"></div><h3>รายการเมนู</h3>${restaurant.menu.map(item => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${item.image ? `<img src="${item.image}" alt="${item.name}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle">` : item.icon} <b>${item.name}</b><span class="muted small"> · ${item.cat}</span></span><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end"><b>${money(item.price)}</b><button class="btn ${item.soldOut ? 'btn-primary' : 'btn-secondary'}" style="min-height:32px;padding:0 10px" onclick="toggleMenuSoldOut('${item.id}')">${item.soldOut ? 'พร้อมขาย' : 'ตั้งเป็นหมด'}</button><button class="btn btn-danger" title="ลบรายการอาหาร" aria-label="ลบ ${item.name}" style="min-height:32px;padding:0 10px" onclick="removeStaffMenu('${item.id}')">🗑 ลบ</button></span></div>`).join('')}</div>` }
+            /* ========================= RENDER ========================= */
+            function renderAll() { renderHome(); if (document.getElementById('tables').classList.contains('active')) renderTables(); if (document.getElementById('restaurants').classList.contains('active')) renderRestaurants(); if (document.getElementById('menu').classList.contains('active')) renderMenu(); if (document.getElementById('cart').classList.contains('active')) renderCart(); if (document.getElementById('tracking').classList.contains('active')) renderTracking(); if (document.getElementById('staff').classList.contains('active')) { renderStaff(); renderStaffStoreSettings() } if (document.getElementById('counter').classList.contains('active')) renderCounter(); updateCartBadge() }
+
+            /* init */
+            document.body.classList.add('home-mode'); renderAll();
+        </script>
+</body>
+
+</html>
